@@ -1,0 +1,2 @@
+user_name,password,salt,role,status,failed_login_attempts
+user01,ca30934a56df837fe19d47a0f24f041419f037305b891824fdf90106d1b9de17,WKYv3qSDm0zLAlvOGFNpKg==,ADMIN,HOAT_DONG,0
