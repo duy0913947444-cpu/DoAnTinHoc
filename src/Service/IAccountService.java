@@ -1,8 +1,8 @@
 package Service;
 
 import DTO.AccountDTO;
+import DTO.CurrentUser;
 import Entity.Account;
-import Request.AccountRequest;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,11 +10,17 @@ import java.util.List;
 public interface IAccountService {
     ArrayList<AccountDTO> findAll();
 
-    void createAccount(List<Account> accounts);
+    int createAccount(List<Account> accounts);
 
     AccountDTO findByName(String name);
 
-    void updateAccount(AccountRequest accountRequest);
+    boolean changePassword(String name, String oldPassword, String newPassword);
+
+    boolean resetPassword(String name);
+
+    boolean unlock(String name);
 
     boolean deleteByName(String userName);
+
+    CurrentUser login(String userName, String password);
 }

@@ -1,7 +1,5 @@
 import Controller.AccountController;
 import Controller.FacultyController;
-import DTO.FacultyDTO;
-import Entity.Account;
 import Repository.IAccountRepository;
 import Repository.IFacultyRepository;
 import Repository.Impl.AccountRepositoryImpl;
@@ -10,9 +8,8 @@ import Service.IAccountService;
 import Service.IFacultyService;
 import Service.Impl.AccountServiceImpl;
 import Service.Impl.FacultyServiceImpl;
+import UI.Menu.LoginMenu;
 
-import java.util.ArrayList;
-import java.util.Scanner;
 
 public class Main {
     private static IAccountRepository accountRepository = new AccountRepositoryImpl();
@@ -25,14 +22,12 @@ public class Main {
 
 
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        for (FacultyDTO facultyDTO: facultyController.findAll()){
-            System.out.println(facultyDTO);
-        }
-        System.out.println("//----------------------------------------//\nfind by name: ");
-        String subString = sc.nextLine();
-        for (FacultyDTO facultyDTO: facultyController.findByName(subString)){
-            System.out.println(facultyDTO);
-        }
+//        List<String[]> rows = new ArrayList<>();
+//        for (Faculty faculty : facultyController.findAll()) {
+//            rows.add(new String[]{faculty.getId() ,faculty.getName()});
+//        }
+//        TablePrinter.print(new String[]{"Mã khoa", "Tên khoa"}, rows);
+        LoginMenu loginMenu = new LoginMenu(accountController);
+        loginMenu.manageMenu();
     }
 }

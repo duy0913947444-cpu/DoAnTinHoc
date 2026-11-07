@@ -1,16 +1,13 @@
 package Service;
 
-import DTO.FacultyDTO;
-import Request.FacultyRequest;
+import Entity.Faculty;
 
 import java.util.ArrayList;
 
 public interface IFacultyService {
-    ArrayList<FacultyDTO> findAll();
+    ArrayList<Faculty> findAll();
 
-    ArrayList<FacultyDTO> findByName(String subString);
+    ArrayList<Faculty> findByName(String subString);
 
-    void createFaculty(ArrayList<FacultyRequest> facultyRequests);
-
-    boolean deleteFaculty(FacultyRequest facultyRequest);
+    Integer createFaculty(ArrayList<Faculty> facultyRequests);
 }

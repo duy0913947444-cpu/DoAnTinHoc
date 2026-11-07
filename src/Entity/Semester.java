@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 public class Semester {
     //ma_hoc_ky,ten_hoc_ky,ngay_bat_dau,ngay_ket_thuc,trang_thai
-    private Integer id;
+    private String id;
     private String name;
     private LocalDate dateStart;
     private LocalDate dateFinish;
@@ -15,7 +15,7 @@ public class Semester {
     public Semester() {
     }
 
-    public Semester(Integer id, String name, LocalDate dateStart, LocalDate dateFinish, SemesterStatus status) {
+    public Semester(String id, String name, LocalDate dateStart, LocalDate dateFinish, SemesterStatus status) {
         this.id = id;
         this.name = name;
         this.dateStart = dateStart;
@@ -23,11 +23,11 @@ public class Semester {
         this.status = status;
     }
 
-    public Integer getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(String id) {
         this.id = id;
     }
 

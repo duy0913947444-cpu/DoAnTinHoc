@@ -3,9 +3,10 @@ package Repository;
 import Entity.Faculty;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 
 public interface IFacultyRepository {
-    ArrayList<Faculty> findAll();
+    LinkedHashMap<String, Faculty> findAll();
 
     void save(Faculty faculty);
 

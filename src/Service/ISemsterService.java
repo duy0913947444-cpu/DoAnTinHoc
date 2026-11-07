@@ -1,17 +1,13 @@
 package Service;
 
-import DTO.FacultyDTO;
-import DTO.SemesterDTO;
-import Request.SemesterRequest;
+import Entity.Semester;
 
 import java.util.ArrayList;
 
 public interface ISemsterService {
-    ArrayList<SemesterDTO> findAll();
+    ArrayList<Semester> findAll();
 
-    ArrayList<SemesterDTO> findByName(String subString);
+    ArrayList<Semester> findByName(String subString);
 
-    boolean createFaculty(ArrayList<SemesterRequest> semesterRequests);
-
-    boolean deleteFaculty(SemesterRequest semesterRequest);
+    int createSemester(ArrayList<Semester> semesterRequests);
 }

@@ -1,8 +1,6 @@
 package Controller;
 
-import DTO.FacultyDTO;
-import DTO.SemesterDTO;
-import Request.SemesterRequest;
+import Entity.Semester;
 import Service.ISemsterService;
 
 import java.util.ArrayList;
@@ -14,19 +12,11 @@ public class SemesterController {
     public SemesterController(ISemsterService semsterService) {
         this.semsterService = semsterService;
     }
-    public ArrayList<SemesterDTO> findAll(){
+    public ArrayList<Semester> findAll(){
         return semsterService.findAll();
     }
 
-    public ArrayList<SemesterDTO> findByName(String subString){
+    public ArrayList<Semester> findByName(String subString){
         return semsterService.findByName(subString);
-    }
-
-    public boolean createFaculty(ArrayList<SemesterRequest> semesterRequests){
-        return semsterService.createFaculty(semesterRequests);
-    }
-
-    public boolean deleteFaculty(SemesterRequest semesterRequest){
-        return semsterService.deleteFaculty(semesterRequest);
     }
 }

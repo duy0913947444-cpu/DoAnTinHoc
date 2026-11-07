@@ -1,8 +1,11 @@
 package Utils;
 
+import Entity.Account;
+
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 
@@ -20,8 +23,8 @@ public abstract class CsvTemplate<T> {
 
     protected abstract String[] toCols(T entity);
 
-    public ArrayList<T> readAll() {
-        ArrayList<T> results = new ArrayList<>();
+    public LinkedHashMap<String, T> readAll() {
+        LinkedHashMap<String, T> results = new LinkedHashMap<>();
         try(BufferedReader br = new BufferedReader(
                 new InputStreamReader(new FileInputStream(this.path), StandardCharsets.UTF_8))){
             String line;
@@ -29,20 +32,20 @@ public abstract class CsvTemplate<T> {
             while(Objects.nonNull(line = br.readLine())){
                 if(line.isBlank()) continue;
                 String[] cols = line.split(",", -1);
-                results.add(toObject(cols));
+                results.put(cols[0], toObject(cols));
             }
         }catch (IOException e){
             System.out.println(e.getMessage());
         }
         return results;
     }
-    public void writeAll(List<T> entities){
+    public void writeAll(LinkedHashMap<String, T> entities){
 
         try(BufferedWriter bw = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(this.path), StandardCharsets.UTF_8))){
             bw.write(this.header);
             bw.newLine();
-            for (T entity : entities){
+            for (T entity : entities.values()){
                 String[] csvLine = toCols(entity);
                 bw.write(String.join(",", csvLine));
                 bw.newLine();
@@ -53,4 +56,5 @@ public abstract class CsvTemplate<T> {
             System.out.println("Write errors " + ex.getMessage());
         }
     }
+
 }

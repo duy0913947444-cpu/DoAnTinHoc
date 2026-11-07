@@ -1,13 +1,12 @@
 package Service.Impl;
 
-import DTO.FacultyDTO;
 import Entity.Faculty;
 import Repository.IFacultyRepository;
-import Request.FacultyRequest;
 import Service.IFacultyService;
 import Utils.Validate;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 
 public class FacultyServiceImpl implements IFacultyService {
     private final IFacultyRepository facultyRepository;
@@ -17,56 +16,53 @@ public class FacultyServiceImpl implements IFacultyService {
     }
 
     @Override
-    public ArrayList<FacultyDTO> findAll() {
-        ArrayList<Faculty> faculties = facultyRepository.findAll();
-        ArrayList<FacultyDTO> facultyDTOS = new ArrayList<>();
-        for (Faculty faculty: faculties){
-            FacultyDTO facultyDTO = new FacultyDTO();
-            facultyDTO.setName(faculty.getName());
-            facultyDTOS.add(facultyDTO);
+    public ArrayList<Faculty> findAll() {
+        LinkedHashMap<String, Faculty> faculties = facultyRepository.findAll();
+        ArrayList<Faculty> facultyArrayList = new ArrayList<>();
+
+        for (Faculty faculty: faculties.values()){
+            facultyArrayList.add(faculty);
         }
-        return facultyDTOS;
+        return facultyArrayList;
     }
 
     @Override
-    public ArrayList<FacultyDTO> findByName(String subString) {
-        ArrayList<Faculty> faculties = facultyRepository.findAll();
-        ArrayList<FacultyDTO> facultyDTOS = new ArrayList<>();
-        for (Faculty faculty: faculties){
-            if(faculty.getName().toLowerCase().contains(subString)){
-                FacultyDTO facultyDTO = new FacultyDTO();
-                facultyDTO.setName(faculty.getName());
-                facultyDTOS.add(facultyDTO);
+    public ArrayList<Faculty> findByName(String subString) {
+
+        LinkedHashMap<String, Faculty> faculties = facultyRepository.findAll();
+
+        ArrayList<Faculty> facultyDTOS = new ArrayList<>();
+        for (Faculty faculty: faculties.values()){
+            if(faculty.getName().toLowerCase().contains(subString.toLowerCase())){
+                facultyDTOS.add(faculty);
             }
         }
         return facultyDTOS;
     }
 
     @Override
-    public void createFaculty(ArrayList<FacultyRequest> facultyRequests) {
-        ArrayList<Faculty> facultiesFindAll = facultyRepository.findAll();
-        int maxId = facultiesFindAll.getLast().getId();
-
+    public Integer createFaculty(ArrayList<Faculty> facultyRequests) {
+        LinkedHashMap<String, Faculty> facultiesFindAll = facultyRepository.findAll();
+        Integer amountOfError = 0;
         ArrayList<Faculty> convertFaculties = new ArrayList<>();
-        //Convert steps
-        for (FacultyRequest facultyRequest: facultyRequests){
-            if(Validate.isNullOrEmpty(facultyRequest.getName())) continue;
-            Faculty faculty = new Faculty(++maxId,facultyRequest.getName());
-            convertFaculties.add(faculty);
+        //Validate steps
+        for (Faculty facultyRequest: facultyRequests){
+            if(Validate.isNullOrEmpty(facultyRequest.getName()) || Validate.isNullOrEmpty(facultyRequest.getId())
+                    || Validate.hasComma(facultyRequest.getName())){
+                amountOfError++;
+                continue;
+            }
+            if (facultiesFindAll.containsKey(facultyRequest.getId())){
+                amountOfError++;
+                continue;
+            }
+            //Du ca 2 attribute moi ghi vao
+            convertFaculties.add(facultyRequest);
         }
         //save steps
         for (Faculty faculty: convertFaculties){
             facultyRepository.save(faculty);
         }
-    }
-
-    @Override
-    public boolean deleteFaculty(FacultyRequest facultyRequest) {
-        if(Utils.Validate.isNullOrEmpty(facultyRequest.getName())) return false;
-        //Convert
-        Faculty faculty = new Faculty();
-        faculty.setName(facultyRequest.getName());
-
-        return facultyRepository.deleteFaculty(faculty);
+        return amountOfError;
     }
 }

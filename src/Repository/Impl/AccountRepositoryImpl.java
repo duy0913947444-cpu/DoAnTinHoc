@@ -9,9 +9,10 @@ import Utils.Header;
 import Utils.Path;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 
 public class AccountRepositoryImpl extends CsvTemplate<Account> implements IAccountRepository {
-    private ArrayList<Account> accounts = readAll();
+    private LinkedHashMap<String, Account> accounts = readAll();
 
     public AccountRepositoryImpl(){
         super(new Path().getAccountPath(), new Header().getAccountHeader());
@@ -40,7 +41,7 @@ public class AccountRepositoryImpl extends CsvTemplate<Account> implements IAcco
         return cols;
     }
 
-    public ArrayList<Account> findAll() {
+    public LinkedHashMap<String, Account> findAll() {
         return this.accounts;
     }
 
@@ -48,38 +49,32 @@ public class AccountRepositoryImpl extends CsvTemplate<Account> implements IAcco
     public void save(Account account) {
         boolean isUpdate = false;
 
-        for (int i = 0; i < this.accounts.size(); i++){
-            if (account.getName().equalsIgnoreCase(accounts.get(i).getName())){
-                accounts.set(i, account);
-                isUpdate = true;
-                break;
-            }
+        if(this.accounts.containsKey(account.getName())){
+            accounts.replace(account.getName(), account);
+            isUpdate = true;
         }
+
         if (!isUpdate){
-            accounts.add(account);
+            accounts.put(account.getName() ,account);
         }
         writeAll(accounts);
     }
 
     @Override
     public Account findByName(String name) {
-        for (Account account: this.accounts){
-            if(name.equals(account.getName())){
-                return account;
-            }
-        }
-        return null;
+        return this.accounts.get(name);
     }
 
+    //I'll do it later
     @Override
     public boolean deleteByName(String userName) {
-        for (int i = 0; i < this.accounts.size(); i++){
-            if(userName.equalsIgnoreCase(this.accounts.get(i).getName())){
-                this.accounts.remove(i);
-                writeAll(this.accounts);
-                return true;
-            }
-        }
+//        for (int i = 0; i < this.accounts.size(); i++){
+//            if(userName.equalsIgnoreCase(this.accounts.get(i).getName())){
+//                this.accounts.remove(i);
+//                writeAll(this.accounts);
+//                return true;
+//            }
+//        }
         return false;
     }
 

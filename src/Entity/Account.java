@@ -10,10 +10,7 @@ public class Account {
     private Status status;
     private Integer failedLoginAttempts;
 
-    public Account() {
-        this.status = Status.HOAT_DONG;
-        this.failedLoginAttempts = 0;
-    }
+    public Account() {}
 
     public Account(String name, String password, Role role, Status status) {
         this.name = name;

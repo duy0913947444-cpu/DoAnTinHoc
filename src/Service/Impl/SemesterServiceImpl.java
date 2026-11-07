@@ -1,14 +1,14 @@
 package Service.Impl;
 
-import DTO.SemesterDTO;
 import Entity.Semester;
+import Enums.SemesterStatus;
 import Repository.ISemesterRepository;
-import Request.SemesterRequest;
 import Service.ISemsterService;
 import Utils.Validate;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Objects;
 
 public class SemesterServiceImpl implements ISemsterService {
     private final ISemesterRepository semesterRepository;
@@ -18,63 +18,55 @@ public class SemesterServiceImpl implements ISemsterService {
     }
 
     @Override
-    public ArrayList<SemesterDTO> findAll() {
-        ArrayList<Semester> semesters = semesterRepository.findAll();
-        ArrayList<SemesterDTO> results = new ArrayList<>();
-        for (Semester semester: semesters){
-            SemesterDTO semesterDTO = new SemesterDTO(semester.getName(), semester.getDateStart(),
-                    semester.getDateFinish(), semester.getStatus());
-            results.add(semesterDTO);
-        }
-        return results;
+    public ArrayList<Semester> findAll() {
+        LinkedHashMap<String, Semester> semesters = semesterRepository.findAll();
+
+        return new ArrayList<>(semesters.values());
     }
 
     @Override
-    public ArrayList<SemesterDTO> findByName(String subString) {
+    public ArrayList<Semester> findByName(String subString) {
 
         if (Validate.isNullOrEmpty(subString)) return this.findAll();
 
-        ArrayList<Semester> semesters = semesterRepository.findAll();
-        ArrayList<SemesterDTO> results = new ArrayList<>();
-        for (Semester semester: semesters){
+        LinkedHashMap<String, Semester> semesters = semesterRepository.findAll();
+        ArrayList<Semester> results = new ArrayList<>();
+
+        for (Semester semester: semesters.values()){
             if (subString.equalsIgnoreCase(semester.getName())){
-                SemesterDTO semesterDTO = new SemesterDTO(semester.getName(), semester.getDateStart(),
-                        semester.getDateFinish(), semester.getStatus());
-                results.add(semesterDTO);
+                results.add(semester);
             }
         }
+
         return results;
     }
 
     @Override
-    public boolean createFaculty(ArrayList<SemesterRequest> semesterRequests) {
+    public int createSemester(ArrayList<Semester> semesterRequests) {
+        int amountOfError = 0;
 
-        if (semesterRequests.isEmpty()) return false;
-
-        ArrayList<Semester> semesters = semesterRepository.findAll();
-        int maxId = semesters.getLast().getId();
+        LinkedHashMap<String, Semester> semesters = semesterRepository.findAll();
 
         ArrayList<Semester> results = new ArrayList<>();
-        for (SemesterRequest semesterRequest: semesterRequests){
-            Semester semester = new Semester(++maxId, semesterRequest.getName(), LocalDate.now(),
-                    null, semesterRequest.getStatus());
+        for (Semester semesterRequest: semesterRequests){
+            if (semesters.containsKey(semesterRequest.getId())) {
+                ++amountOfError;
+                continue;
+            }
+            if(Validate.isNullOrEmpty(semesterRequest.getId()) || Validate.isNullOrEmpty(semesterRequest.getName())
+                    || Objects.isNull(semesterRequest.getDateStart()) || Objects.isNull(semesterRequest.getDateFinish())){
+                ++amountOfError;
+                continue;
+            }
+            Semester semester = new Semester(semesterRequest.getId(), semesterRequest.getName(), semesterRequest.getDateStart(),
+                    semesterRequest.getDateFinish(), SemesterStatus.CHUA_MO);
             results.add(semester);
         }
 
         for (Semester semester: results){
             semesterRepository.save(semester);
         }
-        return true;
+        return amountOfError;
     }
 
-    @Override
-    public boolean deleteFaculty(SemesterRequest semesterRequest) {
-        if (!Validate.isNumberNuLL(semesterRequest.getId())){
-            return semesterRepository.deleteById(semesterRequest.getId());
-        }
-        if (!Utils.Validate.isNullOrEmpty(semesterRequest.getName())){
-            return semesterRepository.deleteByName(semesterRequest.getName());
-        }
-        return false;
-    }
 }

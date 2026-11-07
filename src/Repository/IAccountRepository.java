@@ -3,10 +3,11 @@ package Repository;
 import Entity.Account;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 
 public interface IAccountRepository{
 
-    ArrayList<Account> findAll();
+    LinkedHashMap<String, Account> findAll();
 
     void save(Account account);
 

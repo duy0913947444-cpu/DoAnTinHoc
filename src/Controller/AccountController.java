@@ -1,10 +1,9 @@
 package Controller;
 
 import DTO.AccountDTO;
+import DTO.CurrentUser;
 import Entity.Account;
-import Request.AccountRequest;
 import Service.IAccountService;
-import Service.Impl.AccountServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,15 +22,7 @@ public class AccountController {
         return accountServiceImpl.findByName(name);
     }
 
-    public void createAccount(List<Account> accounts){
-        accountServiceImpl.createAccount(accounts);
-    }
-
-    public void update(AccountRequest accountRequest){
-        accountServiceImpl.updateAccount(accountRequest);
-    }
-
-    public boolean deleteByName(String userName){
-        return accountServiceImpl.deleteByName(userName);
+    public CurrentUser login(String userName, String password) {
+        return accountServiceImpl.login(userName, password);
     }
 }

@@ -1,7 +1,6 @@
 package Controller;
 
-import DTO.FacultyDTO;
-import Request.FacultyRequest;
+import Entity.Faculty;
 import Service.IFacultyService;
 
 import java.util.ArrayList;
@@ -13,19 +12,16 @@ public class FacultyController {
         this.facultyService = facultyService;
     }
 
-    public ArrayList<FacultyDTO> findAll(){
+    public ArrayList<Faculty> findAll(){
         return facultyService.findAll();
     }
 
-    public ArrayList<FacultyDTO> findByName(String subString){
+    public ArrayList<Faculty> findByName(String subString){
         return facultyService.findByName(subString);
     }
 
-    public void createFaculty(ArrayList<FacultyRequest> facultyRequests){
+    public void createFaculty(ArrayList<Faculty> facultyRequests){
         facultyService.createFaculty(facultyRequests);
     }
 
-    public boolean deleteFaculty(FacultyRequest facultyRequest){
-        return facultyService.deleteFaculty(facultyRequest);
-    }
 }

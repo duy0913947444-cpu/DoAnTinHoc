@@ -1,22 +1,22 @@
 package Entity;
 
 public class Faculty {
-    private Integer id;
+    private String id;
     private String name;
 
     public Faculty() {
     }
 
-    public Faculty(Integer id, String name) {
+    public Faculty(String id, String name) {
         this.id = id;
         this.name = name;
     }
 
-    public Integer getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(String id) {
         this.id = id;
     }
 

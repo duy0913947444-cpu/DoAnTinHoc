@@ -1,15 +1,18 @@
 package Service.Impl;
 
 import DTO.AccountDTO;
+import DTO.CurrentUser;
 import Entity.Account;
+import Enums.Role;
+import Enums.Status;
 import Repository.IAccountRepository;
-import Request.AccountRequest;
 import Service.IAccountService;
 import Utils.GeneratePasswordUtil;
 import Utils.Validate;
 
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 
@@ -23,9 +26,9 @@ public class AccountServiceImpl implements IAccountService {
 
     @Override
     public ArrayList<AccountDTO> findAll() {
-        ArrayList<Account> accounts = accountRepositoryImpl.findAll();
+        LinkedHashMap<String, Account> accounts = accountRepositoryImpl.findAll();
         ArrayList<AccountDTO> result = new ArrayList<>();
-        for (Account account: accounts){
+        for (Account account: accounts.values()){
             AccountDTO accountDTO = new AccountDTO(account.getName(), account.getRole(),
                     account.getStatus(), account.getFailedLoginAttempts());
             result.add(accountDTO);
@@ -34,8 +37,19 @@ public class AccountServiceImpl implements IAccountService {
     }
 
     @Override
-    public void createAccount(List<Account> accounts) {
+    public int createAccount(List<Account> accounts) {
+        int amountOfError = 0;
+        LinkedHashMap<String, Account> accountLinkedHashMap = accountRepositoryImpl.findAll();
+        List<Account> accountsSave = new ArrayList<>();
         for(Account account: accounts){
+            if(Validate.isNullOrEmpty(account.getName()) || Validate.isNullOrEmpty(account.getPassword())){
+                ++amountOfError;
+                continue;
+            }
+            if(accountLinkedHashMap.containsKey(account.getName())){
+                ++amountOfError;
+                continue;
+            }
             String salt = GeneratePasswordUtil.generateSalt();
             //create salt
             account.setSalt(salt);
@@ -46,11 +60,12 @@ public class AccountServiceImpl implements IAccountService {
             } catch (NoSuchAlgorithmException e) {
                 System.out.println(e.getMessage());
             }
-
+            accountsSave.add(account);
         }
-        for (Account account: accounts){
+        for (Account account: accountsSave){
             accountRepositoryImpl.save(account);
         }
+        return amountOfError;
     }
 
     @Override
@@ -65,42 +80,59 @@ public class AccountServiceImpl implements IAccountService {
     }
 
     @Override
-    public void updateAccount(AccountRequest accountRequest) {
-        if(Objects.isNull(accountRequest)) return;
-        Account account = new Account();
-        if(Objects.nonNull(accountRequest.getPassword())){
-            String salt = GeneratePasswordUtil.generateSalt();
-            String passwd = null;
-            try {
-                passwd = GeneratePasswordUtil.hashPassword(accountRequest.getPassword(), salt);
-            } catch (NoSuchAlgorithmException e) {
-                System.out.println(e.getMessage() + "\npasswd error!!");
-            }
-            //chi khi khong co error moi set passwd, neu co error de passwd ma dinh
-            if(Objects.nonNull(passwd)){
-                account.setSalt(salt);
-                account.setPassword(passwd);
-            }
-        }
-        if (Objects.nonNull(accountRequest.getFailedLoginAttempts())){
-            if(accountRequest.getFailedLoginAttempts() > 5){
-                account.setFailedLoginAttempts(5);
-            }else{
-                account.setFailedLoginAttempts(accountRequest.getFailedLoginAttempts());
-            }
-        }
-        if (Objects.nonNull(accountRequest.getRole())){
-            account.setRole(accountRequest.getRole());
-        }
-        if(Objects.nonNull(accountRequest.getStatus())){
-            account.setStatus(accountRequest.getStatus());
-        }
-        accountRepositoryImpl.save(account);
+    public boolean changePassword(String name, String oldPassword, String newPassword) {
+        return false;
     }
 
     @Override
+    public boolean resetPassword(String name) {
+        return false;
+    }
+
+    @Override
+    public boolean unlock(String name) {
+        return false;
+    }
+
+
+    @Override
     public boolean deleteByName(String userName) {
-        if(Utils.Validate.isNullOrEmpty(userName)) return false;
-        return accountRepositoryImpl.deleteByName(userName);
+        return false;
+    }
+
+    @Override
+    public CurrentUser login(String userName, String password) {
+        if (Validate.isNullOrEmpty(userName) || Validate.isNullOrEmpty(password)) return null;
+
+        Account account = accountRepositoryImpl.findByName(userName);
+        if (Objects.isNull(account)) return null;
+
+        if (Status.BI_KHOA.equals(account.getStatus())){
+            return null;
+        }
+        String hashPass = "";
+        try {
+            hashPass = GeneratePasswordUtil.hashPassword(password, account.getSalt());
+        } catch (NoSuchAlgorithmException e) {
+            System.out.println(e.getMessage());
+        }
+        if("".equals(hashPass)){
+            return null;
+        }
+
+        if(hashPass.equals(account.getPassword())){
+            account.setFailedLoginAttempts(0);
+            accountRepositoryImpl.save(account);
+            return new CurrentUser(account.getName(), account.getRole());
+        }
+        //Nhap sai 5 lan khoa account
+        if (!Role.ADMIN.equals(account.getRole())) {
+            account.setFailedLoginAttempts(account.getFailedLoginAttempts() + 1);
+            if (account.getFailedLoginAttempts() >= 5) {
+                account.setStatus(Status.BI_KHOA);
+            }
+        }
+        accountRepositoryImpl.save(account);
+        return null;
     }
 }

@@ -1,12 +1,54 @@
 package Utils;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.Objects;
 
 public class Validate {
+    // STRICT để từ chối ngày không có thật như 31/02/2005
+    public static final DateTimeFormatter DATE_FORMAT =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+
     public static boolean isNullOrEmpty(String s){
         return Objects.isNull(s) || s.isEmpty() || s.isBlank();
     }
+
     public static boolean isNumberNuLL(Integer integer){
         return Objects.isNull(integer);
+    }
+
+    public static boolean hasComma(String s) {
+        return s.contains(",");
+    }
+
+    // validate email
+    public static boolean isEmail(String s) {
+        return s.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
+    }
+
+    // validate phoneNumber
+    public static boolean isPhone(String s) {
+        return s.matches("0\\d{9}");
+    }
+
+    // validate Date
+    public static LocalDate parseDate(String s) {
+        try {
+            return LocalDate.parse(s, DATE_FORMAT);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    // validate Score
+    public static BigDecimal parseScore(String s) {
+        if (!s.matches("\\d+(\\.\\d+)?")) {
+            return null;
+        }
+        BigDecimal score = new BigDecimal(s);
+        return score.compareTo(BigDecimal.TEN) > 0 ? null : score;
     }
 }
