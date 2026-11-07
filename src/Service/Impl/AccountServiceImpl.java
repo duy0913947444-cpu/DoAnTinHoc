@@ -53,13 +53,9 @@ public class AccountServiceImpl implements IAccountService {
             String salt = GeneratePasswordUtil.generateSalt();
             //create salt
             account.setSalt(salt);
-            try {
-                // hash pass
-                String hashPass = GeneratePasswordUtil.hashPassword(account.getPassword(), salt);
-                account.setPassword(hashPass);
-            } catch (NoSuchAlgorithmException e) {
-                System.out.println(e.getMessage());
-            }
+            // hash pass
+            String hashPass = GeneratePasswordUtil.hashPassword(account.getPassword(), salt);
+            account.setPassword(hashPass);
             accountsSave.add(account);
         }
         for (Account account: accountsSave){
@@ -81,7 +77,20 @@ public class AccountServiceImpl implements IAccountService {
 
     @Override
     public boolean changePassword(String name, String oldPassword, String newPassword) {
-        return false;
+        Account account = accountRepositoryImpl.findByName(name);
+
+        if (Objects.isNull(account)) return false;
+        if (Validate.isNullOrEmpty(newPassword) || newPassword.length() < 6) return false;
+
+        String hashOldPass = GeneratePasswordUtil.hashPassword(oldPassword, account.getSalt());
+        if(!account.getPassword().equals(hashOldPass)){
+            return false;
+        }
+        String newSalt = GeneratePasswordUtil.generateSalt();
+        account.setPassword(GeneratePasswordUtil.hashPassword(newPassword, newSalt));
+        account.setSalt(newSalt);
+        accountRepositoryImpl.save(account);
+        return true;
     }
 
     @Override
@@ -110,13 +119,9 @@ public class AccountServiceImpl implements IAccountService {
         if (Status.BI_KHOA.equals(account.getStatus())){
             return null;
         }
-        String hashPass = "";
-        try {
-            hashPass = GeneratePasswordUtil.hashPassword(password, account.getSalt());
-        } catch (NoSuchAlgorithmException e) {
-            System.out.println(e.getMessage());
-        }
-        if("".equals(hashPass)){
+        String hashPass = null;
+        hashPass = GeneratePasswordUtil.hashPassword(password, account.getSalt());
+        if(Objects.isNull(hashPass)){
             return null;
         }
 

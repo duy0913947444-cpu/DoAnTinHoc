@@ -41,15 +41,15 @@ public class LoginMenu {
     private void openMenu(CurrentUser currentUser){
         switch (currentUser.getRole()){
             case Role.ADMIN:
-                AdminMenu adminMenu = new AdminMenu(currentUser);
+                AdminMenu adminMenu = new AdminMenu(currentUser, accountController);
                 adminMenu.menu();
                 break;
             case Role.GIANG_VIEN:
-                LecturerMenu lecturerMenu = new LecturerMenu(currentUser);
+                LecturerMenu lecturerMenu = new LecturerMenu(currentUser, accountController);
                 lecturerMenu.menu();
                 break;
             case Role.SINH_VIEN:
-                StudentMenu studentMenu= new StudentMenu(currentUser);
+                StudentMenu studentMenu= new StudentMenu(currentUser, accountController);
                 studentMenu.menu();
                 break;
         }

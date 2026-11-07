@@ -25,4 +25,8 @@ public class AccountController {
     public CurrentUser login(String userName, String password) {
         return accountServiceImpl.login(userName, password);
     }
+
+    public boolean changePassword(String name, String oldPassword, String newPassword) {
+        return accountServiceImpl.changePassword(name, oldPassword, newPassword);
+    }
 }

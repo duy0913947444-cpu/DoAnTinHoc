@@ -1,13 +1,16 @@
 package UI.Menu;
 
+import Controller.AccountController;
 import DTO.CurrentUser;
 import UI.InputHelper;
 
 public class AdminMenu {
     private final CurrentUser currentUser;
+    private final AccountController accountController;
 
-    public AdminMenu(CurrentUser currentUser) {
+    public AdminMenu(CurrentUser currentUser, AccountController accountController) {
         this.currentUser = currentUser;
+        this.accountController = accountController;
     }
 
     private void printMainMenu() {
@@ -35,33 +38,66 @@ public class AdminMenu {
                 case 0:
                     return;
                 case 1:
+                    printCrudMenu("Khoa");
                     break;
                 case 2:
+                    printCrudMenu("lớp sinh hoạt");
                     break;
                 case 3:
+                    printCrudMenu("sinh viên");
                     break;
                 case 4:
+                    printCrudMenu("giảng viên");
                     break;
                 case 5:
+                    printCrudMenu("môn học");
                     break;
                 case 6:
+                    printSemesterMenu();
                     break;
                 case 7:
+                    printLopHocPhanMenu();
                     break;
                 case 8:
+                    printRegistrationMenu();
                     break;
                 case 9:
+                    // Nhập, sửa điểm
                     break;
                 case 10:
+                    // Xem bảng điểm sinh viên
                     break;
                 case 11:
+                    printSearchMenu();
                     break;
                 case 12:
+                    printAccountMenu();
                     break;
                 case 13:
+                    // Đổi mật khẩu
+                    printChangePassword();
+                    changePassword();
                     break;
             }
         }
+    }
+
+    private void changePassword() {
+        String oldPass = InputHelper.readRequired("Nhập password cũ: ");
+        String newPass = InputHelper.readRequired("Nhập password mới: ");
+        if (!newPass.equals(InputHelper.readRequired("Nhập lại: "))){
+            System.out.println("new password không khớp");
+            return;
+        }
+        if(accountController.changePassword(currentUser.getUserName(), oldPass, newPass)){
+            System.out.println("Change password thành công");
+        }else{
+            System.out.println("Change password thất bại");
+        }
+    }
+
+    private void printChangePassword(){
+        System.out.println("====== Đổi mật khẩu ======");
     }
     private void printCrudMenu(String title) {
         System.out.println("====== QUẢN LÝ " + title + " ======");

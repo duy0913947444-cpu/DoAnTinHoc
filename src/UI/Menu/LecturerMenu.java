@@ -1,13 +1,16 @@
 package UI.Menu;
 
+import Controller.AccountController;
 import DTO.CurrentUser;
 import UI.InputHelper;
 
 public class LecturerMenu {
     private final CurrentUser currentUser;
+    private final AccountController accountController;
 
-    public LecturerMenu(CurrentUser currentUser) {
+    public LecturerMenu(CurrentUser currentUser, AccountController accountController) {
         this.currentUser = currentUser;
+        this.accountController = accountController;
     }
     private void printMenu() {
         System.out.println("====== MENU GIẢNG VIÊN ======");

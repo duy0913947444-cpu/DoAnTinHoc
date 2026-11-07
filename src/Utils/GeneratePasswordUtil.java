@@ -14,10 +14,15 @@ public class GeneratePasswordUtil {
         sr.nextBytes(salt);
         return Base64.getEncoder().encodeToString(salt);
     }
-    public static String hashPassword(String password, String salt)
-            throws NoSuchAlgorithmException {
+    public static String hashPassword(String password, String salt){
         //Bo bam 256
-        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        MessageDigest digest = null;
+        try {
+            digest = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            System.out.println(e.getMessage());
+            return null;
+        }
         String data = password + salt;
         //gen byte theo UTF8
         byte[] input = data.getBytes(StandardCharsets.UTF_8);

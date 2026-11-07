@@ -1,13 +1,16 @@
 package UI.Menu;
 
+import Controller.AccountController;
 import DTO.CurrentUser;
 import UI.InputHelper;
 
 public class StudentMenu {
     private final CurrentUser currentUser;
+    private final AccountController accountController;
 
-    public StudentMenu(CurrentUser currentUser) {
+    public StudentMenu(CurrentUser currentUser, AccountController accountController) {
         this.currentUser = currentUser;
+        this.accountController = accountController;
     }
 
     private void printMenu() {
