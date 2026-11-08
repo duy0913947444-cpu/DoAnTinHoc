@@ -42,9 +42,31 @@ public class LecturerMenu {
                     // hỏi mã lớp, in trung bình, cao nhất, thấp nhất, số rớt
                     break;
                 case 5:
+                    printChangePassword();
+                    changePassword();
                     // đổi mật khẩu
+
                     break;
             }
         }
     }
+
+    private void changePassword() {
+        String oldPass = InputHelper.readRequired("Nhập password cũ: ");
+        String newPass = InputHelper.readRequired("Nhập password mới: ");
+        if (!newPass.equals(InputHelper.readRequired("Nhập lại: "))){
+            System.out.println("new password không khớp");
+            return;
+        }
+        if(accountController.changePassword(currentUser.getUserName(), oldPass, newPass)){
+            System.out.println("Đổi password thành công");
+        }else{
+            System.out.println("Đổi password thất bại");
+        }
+    }
+
+    private void printChangePassword(){
+        System.out.println("====== Đổi mật khẩu ======");
+    }
+
 }

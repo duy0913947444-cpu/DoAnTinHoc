@@ -1,6 +1,8 @@
 package UI.Menu;
 
 import Controller.AccountController;
+import Controller.FacultyController;
+import Controller.LopSinhHoatController;
 import DTO.CurrentUser;
 import Enums.Role;
 import UI.InputHelper;
@@ -9,9 +11,13 @@ import java.util.Objects;
 
 public class LoginMenu {
     private final AccountController accountController;
+    private final FacultyController facultyController;
+    private final LopSinhHoatController lopSinhHoatController;
 
-    public LoginMenu(AccountController accountController) {
+    public LoginMenu(AccountController accountController, FacultyController facultyController, LopSinhHoatController lopSinhHoatController) {
         this.accountController = accountController;
+        this.facultyController = facultyController;
+        this.lopSinhHoatController = lopSinhHoatController;
     }
 
     private CurrentUser login(){
@@ -41,7 +47,8 @@ public class LoginMenu {
     private void openMenu(CurrentUser currentUser){
         switch (currentUser.getRole()){
             case Role.ADMIN:
-                AdminMenu adminMenu = new AdminMenu(currentUser, accountController);
+                AdminMenu adminMenu = new AdminMenu(currentUser, accountController, facultyController
+                        ,lopSinhHoatController);
                 adminMenu.menu();
                 break;
             case Role.GIANG_VIEN:

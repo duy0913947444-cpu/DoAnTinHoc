@@ -1,6 +1,8 @@
 package Service;
 
+import Controller.LopSinhHoatController;
 import Entity.Faculty;
+import Enums.Role;
 
 import java.util.ArrayList;
 
@@ -9,5 +11,9 @@ public interface IFacultyService {
 
     ArrayList<Faculty> findByName(String subString);
 
-    Integer createFaculty(ArrayList<Faculty> facultyRequests);
+    boolean createFaculty(Faculty facultyRequest);
+
+    boolean updateFaculty(Faculty faculty);
+
+    int deleteFalcuty(String falcutyID);
 }

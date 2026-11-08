@@ -10,5 +10,7 @@ public interface IFacultyRepository {
 
     void save(Faculty faculty);
 
-    boolean deleteFaculty(Faculty faculty);
+    boolean deleteFaculty(String falcutyID);
+
+    Faculty findByID(String id);
 }

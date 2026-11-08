@@ -1,16 +1,29 @@
 package UI.Menu;
 
 import Controller.AccountController;
+import Controller.FacultyController;
+import Controller.LopSinhHoatController;
 import DTO.CurrentUser;
+import Entity.Faculty;
 import UI.InputHelper;
+import UI.PrintStatus;
+import UI.TablePrinter;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class AdminMenu {
     private final CurrentUser currentUser;
     private final AccountController accountController;
+    private final FacultyController facultyController;
+    private final LopSinhHoatController lopSinhHoatController;
 
-    public AdminMenu(CurrentUser currentUser, AccountController accountController) {
+    public AdminMenu(CurrentUser currentUser, AccountController accountController, FacultyController facultyController,
+                     LopSinhHoatController lopSinhHoatController) {
         this.currentUser = currentUser;
         this.accountController = accountController;
+        this.facultyController = facultyController;
+        this.lopSinhHoatController = lopSinhHoatController;
     }
 
     private void printMainMenu() {
@@ -38,7 +51,7 @@ public class AdminMenu {
                 case 0:
                     return;
                 case 1:
-                    printCrudMenu("Khoa");
+                    manageFalcuty();
                     break;
                 case 2:
                     printCrudMenu("lớp sinh hoạt");
@@ -82,23 +95,85 @@ public class AdminMenu {
         }
     }
 
-    private void changePassword() {
-        String oldPass = InputHelper.readRequired("Nhập password cũ: ");
-        String newPass = InputHelper.readRequired("Nhập password mới: ");
-        if (!newPass.equals(InputHelper.readRequired("Nhập lại: "))){
-            System.out.println("new password không khớp");
-            return;
-        }
-        if(accountController.changePassword(currentUser.getUserName(), oldPass, newPass)){
-            System.out.println("Change password thành công");
-        }else{
-            System.out.println("Change password thất bại");
+    private void manageFalcuty() {
+        while(true){
+            printCrudMenu("Khoa");
+            int choice = InputHelper.readMenuChoice(0,4);
+            switch (choice){
+                case 0:
+                    return;
+                case 1:
+                    findAllFaculty();
+                    break;
+                case 2:
+                    createFaculty();
+                    break;
+                case 3:
+                    updateFalcuty();
+                    break;
+                case 4:
+                    deleteFalcuty();
+            }
         }
     }
 
-    private void printChangePassword(){
-        System.out.println("====== Đổi mật khẩu ======");
+    private void deleteFalcuty() {
+        while(true){
+            String falcutyID = InputHelper.readRequired("Nhập ID khoa: ");
+            int status = facultyController.deleteFalcuty(falcutyID, currentUser.getRole());
+
+            PrintStatus.printStatusDelete(status, "khoa");
+
+            System.out.println("Tiếp tục xóa khoa: 1.Y | 2.N");
+            if(InputHelper.readMenuChoice(1,2) == 2){
+                return;
+            }
+        }
     }
+
+
+    private void updateFalcuty() {
+        while(true){
+            Faculty updateFaculty = new Faculty();
+            updateFaculty.setId(InputHelper.readRequired("Nhập ID khoa: "));
+            updateFaculty.setName(InputHelper.readRequired("Nhập tên khoa: "));
+            if (facultyController.updateFalcuty(updateFaculty, currentUser.getRole())){
+                System.out.println("Cập nhật khoa thành công");
+            }else{
+                System.out.println("Cập nhật khoa thất bại");
+            }
+            System.out.println("Tiếp tục Cập nhật khoa: 1.Y | 2.N");
+            if(InputHelper.readMenuChoice(1,2) == 2){
+                return;
+            }
+        }
+    }
+
+    private void createFaculty() {
+        while(true){
+            Faculty faculty = new Faculty();
+            faculty.setId(InputHelper.readRequired("Nhập ID của khoa: "));
+            faculty.setName(InputHelper.readRequired("Nhập tên khoa: "));
+            if (facultyController.createFaculty(faculty, currentUser.getRole())){
+                System.out.println("Tạo khoa thành công");
+            }else{
+                System.out.println("Tạo khoa thất bại");
+            }
+            System.out.println("Tiếp tục tạo khoa: 1.Y | 2.N");
+            if(InputHelper.readMenuChoice(1,2) == 2){
+                return;
+            }
+        }
+    }
+
+    private void findAllFaculty() {
+        List<String[]> rows = new ArrayList<>();
+        for (Faculty faculty : facultyController.findAll(currentUser.getRole())) {
+            rows.add(new String[]{faculty.getId() ,faculty.getName()});
+        }
+        TablePrinter.print(new String[]{"Mã khoa", "Tên khoa"}, rows);
+    }
+
     private void printCrudMenu(String title) {
         System.out.println("====== QUẢN LÝ " + title + " ======");
         System.out.println("1. Xem danh sách");
@@ -107,6 +182,25 @@ public class AdminMenu {
         System.out.println("4. Xóa");
         System.out.println("0. Quay lại");
     }
+
+    private void changePassword() {
+        String oldPass = InputHelper.readRequired("Nhập password cũ: ");
+        String newPass = InputHelper.readRequired("Nhập password mới: ");
+        if (!newPass.equals(InputHelper.readRequired("Nhập lại: "))){
+            System.out.println("new password không khớp");
+            return;
+        }
+        if(accountController.changePassword(currentUser.getUserName(), oldPass, newPass)){
+            System.out.println("Đổi password thành công");
+        }else{
+            System.out.println("Đổi password thất bại");
+        }
+    }
+
+    private void printChangePassword(){
+        System.out.println("====== Đổi mật khẩu ======");
+    }
+
     private void printSemesterMenu() {
         System.out.println("====== QUẢN LÝ HỌC KỲ ======");
         System.out.println("1. Xem danh sách");

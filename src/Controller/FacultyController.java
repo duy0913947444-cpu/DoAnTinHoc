@@ -1,6 +1,7 @@
 package Controller;
 
 import Entity.Faculty;
+import Enums.Role;
 import Service.IFacultyService;
 
 import java.util.ArrayList;
@@ -12,7 +13,8 @@ public class FacultyController {
         this.facultyService = facultyService;
     }
 
-    public ArrayList<Faculty> findAll(){
+    public ArrayList<Faculty> findAll(Role role){
+        if (!Role.ADMIN.equals(role)) return null;
         return facultyService.findAll();
     }
 
@@ -20,8 +22,18 @@ public class FacultyController {
         return facultyService.findByName(subString);
     }
 
-    public void createFaculty(ArrayList<Faculty> facultyRequests){
-        facultyService.createFaculty(facultyRequests);
+    public boolean createFaculty(Faculty facultyRequest, Role role){
+        if (!Role.ADMIN.equals(role)) return false;
+        return facultyService.createFaculty(facultyRequest);
     }
 
+    public boolean updateFalcuty(Faculty faculty, Role role) {
+        if (!Role.ADMIN.equals(role)) return false;
+        return facultyService.updateFaculty(faculty);
+    }
+
+    public int deleteFalcuty(String falcutyID, Role role) {
+        if (!Role.ADMIN.equals(role)) return 0;
+        return facultyService.deleteFalcuty(falcutyID);
+    }
 }

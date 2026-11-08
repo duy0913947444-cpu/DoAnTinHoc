@@ -1,18 +1,25 @@
 package Service.Impl;
 
+import Controller.LopSinhHoatController;
 import Entity.Faculty;
+import Enums.Role;
 import Repository.IFacultyRepository;
+import Repository.ILopSinhHoatRepository;
 import Service.IFacultyService;
 import Utils.Validate;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Objects;
 
 public class FacultyServiceImpl implements IFacultyService {
     private final IFacultyRepository facultyRepository;
+    private final ILopSinhHoatRepository lopSinhHoatRepository;
 
-    public FacultyServiceImpl(IFacultyRepository facultyRepository) {
+    public FacultyServiceImpl(IFacultyRepository facultyRepository, ILopSinhHoatRepository lopSinhHoatRepository) {
         this.facultyRepository = facultyRepository;
+        this.lopSinhHoatRepository = lopSinhHoatRepository;
     }
 
     @Override
@@ -28,6 +35,7 @@ public class FacultyServiceImpl implements IFacultyService {
 
     @Override
     public ArrayList<Faculty> findByName(String subString) {
+        if (Validate.isNullOrEmpty(subString)) return new ArrayList<>();
 
         LinkedHashMap<String, Faculty> faculties = facultyRepository.findAll();
 
@@ -41,28 +49,32 @@ public class FacultyServiceImpl implements IFacultyService {
     }
 
     @Override
-    public Integer createFaculty(ArrayList<Faculty> facultyRequests) {
-        LinkedHashMap<String, Faculty> facultiesFindAll = facultyRepository.findAll();
-        Integer amountOfError = 0;
-        ArrayList<Faculty> convertFaculties = new ArrayList<>();
-        //Validate steps
-        for (Faculty facultyRequest: facultyRequests){
-            if(Validate.isNullOrEmpty(facultyRequest.getName()) || Validate.isNullOrEmpty(facultyRequest.getId())
-                    || Validate.hasComma(facultyRequest.getName())){
-                amountOfError++;
-                continue;
-            }
-            if (facultiesFindAll.containsKey(facultyRequest.getId())){
-                amountOfError++;
-                continue;
-            }
-            //Du ca 2 attribute moi ghi vao
-            convertFaculties.add(facultyRequest);
-        }
-        //save steps
-        for (Faculty faculty: convertFaculties){
-            facultyRepository.save(faculty);
-        }
-        return amountOfError;
+    public boolean createFaculty(Faculty facultyRequest) {
+        Faculty faculty = facultyRepository.findByID(facultyRequest.getId());
+        if (Objects.nonNull(faculty)) return false;
+        if (Validate.isNullOrEmpty(facultyRequest.getName()) || Validate.hasComma(facultyRequest.getName()))
+            return false;
+        facultyRepository.save(facultyRequest);
+        return true;
+    }
+
+    @Override
+    public boolean updateFaculty(Faculty faculty) {
+        Faculty facultyDB = facultyRepository.findByID(faculty.getId());
+        if (Objects.isNull(facultyDB)) return false;
+        if (Validate.isNullOrEmpty(faculty.getName()) || Validate.hasComma(faculty.getName()))
+            return false;
+        facultyDB.setName(faculty.getName());
+        facultyRepository.save(facultyDB);
+        return true;
+    }
+
+    @Override
+    public int deleteFalcuty(String falcutyID) {
+        Faculty facultyDB = facultyRepository.findByID(falcutyID);
+        if (Objects.isNull(facultyDB)) return 1;
+        if(!lopSinhHoatRepository.findByFalcutyID(falcutyID).isEmpty()) return 2;
+        facultyRepository.deleteFaculty(falcutyID);
+        return 3;
     }
 }

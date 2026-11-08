@@ -52,14 +52,14 @@ public class FacultyRepositoryImpl extends CsvTemplate<Faculty> implements IFacu
     }
 
     @Override
-    public boolean deleteFaculty(Faculty faculty) {
-//        for (int i = 0; i < this.faculties.size(); i++){
-//            if(faculty.getName().equalsIgnoreCase(this.faculties.get(i).getName())){
-//                this.faculties.remove(i);
-//                writeAll(this.faculties);
-//                return true;
-//            }
-//        }
-        return false;
+    public boolean deleteFaculty(String facultyID) {
+        faculties.remove(facultyID);
+        writeAll(faculties);
+        return true;
+    }
+
+    @Override
+    public Faculty findByID(String id) {
+        return faculties.get(id);
     }
 }
