@@ -1,6 +1,7 @@
 package UI;
 
 import Enums.Gender;
+import Enums.PersonStatus;
 import Utils.Validate;
 
 import java.math.BigDecimal;

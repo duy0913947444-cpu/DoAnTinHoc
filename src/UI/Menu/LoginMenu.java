@@ -3,6 +3,7 @@ package UI.Menu;
 import Controller.AccountController;
 import Controller.FacultyController;
 import Controller.LopSinhHoatController;
+import Controller.StudentController;
 import DTO.CurrentUser;
 import Enums.Role;
 import UI.InputHelper;
@@ -13,11 +14,14 @@ public class LoginMenu {
     private final AccountController accountController;
     private final FacultyController facultyController;
     private final LopSinhHoatController lopSinhHoatController;
+    private final StudentController studentController;
 
-    public LoginMenu(AccountController accountController, FacultyController facultyController, LopSinhHoatController lopSinhHoatController) {
+    public LoginMenu(AccountController accountController, FacultyController facultyController, LopSinhHoatController lopSinhHoatController,
+                     StudentController studentController) {
         this.accountController = accountController;
         this.facultyController = facultyController;
         this.lopSinhHoatController = lopSinhHoatController;
+        this.studentController = studentController;
     }
 
     private CurrentUser login(){
@@ -48,7 +52,7 @@ public class LoginMenu {
         switch (currentUser.getRole()){
             case Role.ADMIN:
                 AdminMenu adminMenu = new AdminMenu(currentUser, accountController, facultyController
-                        ,lopSinhHoatController);
+                        ,lopSinhHoatController, studentController);
                 adminMenu.menu();
                 break;
             case Role.GIANG_VIEN:

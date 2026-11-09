@@ -2,7 +2,6 @@ package Repository;
 
 import Entity.Faculty;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
 public interface IFacultyRepository {
@@ -13,4 +12,6 @@ public interface IFacultyRepository {
     boolean deleteFaculty(String falcutyID);
 
     Faculty findByID(String id);
+
+    Faculty findByName(String facultyName);
 }

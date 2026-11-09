@@ -54,6 +54,8 @@ public class FacultyServiceImpl implements IFacultyService {
         if (Objects.nonNull(faculty)) return false;
         if (Validate.isNullOrEmpty(facultyRequest.getName()) || Validate.hasComma(facultyRequest.getName()))
             return false;
+        //faculty name is unique
+        if (Objects.nonNull(facultyRepository.findByName(facultyRequest.getName()))) return false;
         facultyRepository.save(facultyRequest);
         return true;
     }
@@ -74,7 +76,8 @@ public class FacultyServiceImpl implements IFacultyService {
         Faculty facultyDB = facultyRepository.findByID(falcutyID);
         if (Objects.isNull(facultyDB)) return 1;
         if(!lopSinhHoatRepository.findByFalcutyID(falcutyID).isEmpty()) return 2;
-        facultyRepository.deleteFaculty(falcutyID);
-        return 3;
+        if(facultyRepository.deleteFaculty(falcutyID))
+            return 3;
+        return 4;
     }
 }

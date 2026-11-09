@@ -1,6 +1,5 @@
 package Repository.Impl;
 
-import Controller.LopSinhHoatController;
 import Entity.LopSinhHoat;
 import Repository.ILopSinhHoatRepository;
 import Utils.CsvTemplate;
@@ -27,6 +26,48 @@ public class LopSinhHoatRepositoryImpl extends CsvTemplate<LopSinhHoat> implemen
             }
         }
         return results;
+    }
+
+    @Override
+    public LinkedHashMap<String, LopSinhHoat> findAll() {
+        return this.lopSinhHoats;
+    }
+
+    @Override
+    public LopSinhHoat findLopSinhHoatByID(String id) {
+        return lopSinhHoats.get(id);
+    }
+
+    @Override
+    public void save(LopSinhHoat lopSinhHoat) {
+        boolean isUpdate = false;
+
+        if(this.lopSinhHoats.containsKey(lopSinhHoat.getId())){
+            lopSinhHoats.replace(lopSinhHoat.getId(), lopSinhHoat);
+            isUpdate = true;
+        }
+
+        if (!isUpdate){
+            lopSinhHoats.put(lopSinhHoat.getId() ,lopSinhHoat);
+        }
+        writeAll(lopSinhHoats);
+    }
+
+    @Override
+    public boolean deleteLopSinhHoat(String lopSinhHoatID) {
+        lopSinhHoats.remove(lopSinhHoatID);
+        writeAll(lopSinhHoats);
+        return true;
+    }
+
+    @Override
+    public LopSinhHoat findLopSinhHoatByName(String lopSinhHoatName) {
+        for (LopSinhHoat lopSinhHoat: lopSinhHoats.values()){
+            if (lopSinhHoatName.equalsIgnoreCase(lopSinhHoat.getName())){
+                return lopSinhHoat;
+            }
+        }
+        return null;
     }
 
     @Override

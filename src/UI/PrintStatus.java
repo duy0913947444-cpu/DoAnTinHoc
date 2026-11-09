@@ -16,6 +16,9 @@ public class PrintStatus {
             case 3:
                 System.out.println("Thành công");
                 break;
+            case 4:
+                System.out.println("Xóa thất bại");
+                break;
         }
     }
 }

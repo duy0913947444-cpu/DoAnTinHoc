@@ -62,4 +62,13 @@ public class FacultyRepositoryImpl extends CsvTemplate<Faculty> implements IFacu
     public Faculty findByID(String id) {
         return faculties.get(id);
     }
+
+    @Override
+    public Faculty findByName(String facultyName) {
+        for (Faculty faculty: faculties.values()){
+            if (facultyName.equalsIgnoreCase(faculty.getName()))
+                return faculty;
+        }
+        return null;
+    }
 }
