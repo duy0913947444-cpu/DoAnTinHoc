@@ -18,7 +18,6 @@ import Service.IStudentService;
 import Utils.GeneratePasswordUtil;
 import Utils.Validate;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Objects;
@@ -114,6 +113,8 @@ public class StudentServiceImpl implements IStudentService {
 
     @Override
     public boolean updateStudent(StudentDTO studentDTO) {
+        if (Objects.isNull(studentDTO)) return false;
+
         Student student = studentRepository.findByID(studentDTO.getId());
         if (Objects.isNull(student)) return false;
 
@@ -142,7 +143,7 @@ public class StudentServiceImpl implements IStudentService {
         if (!Validate.isPhone(studentDTO.getPhoneNumber()))
             return false;
 
-        if (Validate.isNullOrEmpty(studentDTO.getGender().toString()))
+        if (Objects.isNull(studentDTO.getGender()))
             return false;
 
         student.setLop_sinh_hoat_id(lopSinhHoat.getId());

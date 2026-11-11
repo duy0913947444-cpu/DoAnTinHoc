@@ -1,10 +1,8 @@
 package UI.Menu;
 
-import Controller.AccountController;
-import Controller.FacultyController;
-import Controller.LopSinhHoatController;
-import Controller.StudentController;
+import Controller.*;
 import DTO.CurrentUser;
+import DTO.LecturerDTO;
 import DTO.LopSinhHoatDTO;
 import DTO.StudentDTO;
 import Entity.Faculty;
@@ -14,7 +12,6 @@ import UI.PrintStatus;
 import UI.TablePrinter;
 import Utils.Validate;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -25,14 +22,16 @@ public class AdminMenu {
     private final FacultyController facultyController;
     private final LopSinhHoatController lopSinhHoatController;
     private final StudentController studentController;
+    private final LecturerController lecturerController;
 
     public AdminMenu(CurrentUser currentUser, AccountController accountController, FacultyController facultyController,
-                     LopSinhHoatController lopSinhHoatController, StudentController studentController) {
+                     LopSinhHoatController lopSinhHoatController, StudentController studentController, LecturerController lecturerController) {
         this.currentUser = currentUser;
         this.accountController = accountController;
         this.facultyController = facultyController;
         this.lopSinhHoatController = lopSinhHoatController;
         this.studentController = studentController;
+        this.lecturerController = lecturerController;
     }
 
     private void printMainMenu() {
@@ -69,7 +68,7 @@ public class AdminMenu {
                     manageStudent();
                     break;
                 case 4:
-                    printCrudMenu("giảng viên");
+                    manageLecturer();
                     break;
                 case 5:
                     printCrudMenu("môn học");
@@ -103,6 +102,105 @@ public class AdminMenu {
             }
         }
     }
+    private void manageLecturer() {
+        while(true){
+            printCrudMenu("giảng viên");
+            int choice = InputHelper.readMenuChoice(0,4);
+            switch (choice){
+                case 0:
+                    return;
+                case 1:
+                    findAllLecturer();
+                    break;
+                case 2:
+                    createLecturer();
+                    break;
+                case 3:
+                    updateLecturer();
+                    break;
+                case 4:
+                    deleteLecturer();
+                    break;
+            }
+        }
+    }
+
+    private void deleteLecturer() {
+        while(true){
+            String lecturerID = InputHelper.readRequired("Nhập ID giảng viên: ");
+            if (InputHelper.confirm("Bạn muốn xóa giảng viên có ID: " + lecturerID)){
+                int status = lecturerController.deleteLecturer(lecturerID, currentUser.getRole());
+                PrintStatus.printStatusDelete(status, "giảng viên");
+            }else{
+                System.out.println("Đã hủy xóa");
+            }
+
+            if(!InputHelper.confirm("Tiếp tục xóa giảng viên:")){
+                return;
+            }
+        }
+    }
+
+    private void updateLecturer() {
+        while(true){
+            String lecturerID = InputHelper.readRequired("Nhập ID giảng viên: ");
+            LecturerDTO lecturerDTO = lecturerController.findByID(lecturerID, currentUser.getRole());
+            if (Objects.isNull(lecturerDTO)){
+                System.out.println("Không tìm thấy ID giảng viên");
+            }else{
+                lecturerDTO.setFullName(InputHelper.readOptional("Nhập tên giảng viên ", lecturerDTO.getFullName()));
+                lecturerDTO.setDOB(InputHelper.readBirthDate("Nhập ngày sinh (dd/MM/yyyy): "));
+                lecturerDTO.setGender(InputHelper.readGender());
+                lecturerDTO.setEmail(InputHelper.readOptional("Nhập email ", lecturerDTO.getEmail()));
+                lecturerDTO.setPhoneNumber(InputHelper.readOptional("Nhập số điện thoại ", lecturerDTO.getPhoneNumber()));
+                lecturerDTO.setFacultyName(InputHelper.readOptional("Nhập tên khoa ", lecturerDTO.getFacultyName()));
+                if (lecturerController.updateLecturer(lecturerDTO, currentUser.getRole())){
+                    System.out.println("Cập nhật giảng viên thành công");
+                }else{
+                    System.out.println("Cập nhật giảng viên thất bại");
+                }
+            }
+            if(!InputHelper.confirm("Tiếp tục cập nhật giảng viên:")){
+                return;
+            }
+        }
+    }
+
+    private void createLecturer() {
+        while(true){
+
+            LecturerDTO lecturerDTO = new LecturerDTO();
+            lecturerDTO.setId(InputHelper.readRequired("Nhập ID giảng viên: "));
+            lecturerDTO.setFullName(InputHelper.readRequired("Nhập tên giảng viên: "));
+            lecturerDTO.setDOB(InputHelper.readBirthDate("Nhập ngày sinh (dd/MM/yyyy): "));
+            lecturerDTO.setGender(InputHelper.readGender());
+            lecturerDTO.setEmail(InputHelper.readEmail("Nhập email: "));
+            lecturerDTO.setPhoneNumber(InputHelper.readPhone("Nhập số điện thoại: "));
+            lecturerDTO.setFacultyName(InputHelper.readRequired("Nhập tên khoa: "));
+            lecturerDTO.setStatus(PersonStatus.DANG_HOAT_DONG);
+
+            if (lecturerController.createLecturer(lecturerDTO, currentUser.getRole())){
+                System.out.println("Tạo giảng viên thành công");
+            }else{
+                System.out.println("Tạo giảng viên thất bại");
+            }
+
+            if(!InputHelper.confirm("Tiếp tục tạo giảng viên:")){
+                return;
+            }
+        }
+    }
+
+    private void findAllLecturer() {
+        List<String[]> rows = new ArrayList<>();
+        for (LecturerDTO lecturerDTO : lecturerController.findAll(currentUser.getRole())) {
+            rows.add(new String[]{lecturerDTO.getId(), lecturerDTO.getFullName(), lecturerDTO.getDOB().format(Validate.DATE_FORMAT),
+                    lecturerDTO.getGender().toString(), lecturerDTO.getEmail(), lecturerDTO.getPhoneNumber(),
+                    lecturerDTO.getFacultyName(), lecturerDTO.getStatus().toString()});
+        }
+        TablePrinter.print(new String[]{"Mã giảng viên", "Tên giảng viên", "Ngày sinh", "Giới tính", "Email", "Số điện thoại",
+                "Khoa", "Trạng thái"}, rows);
+    }
 
     private void manageStudent() {
         while(true){
@@ -130,12 +228,12 @@ public class AdminMenu {
     private void deleteStudent() {
         while(true){
             String studentID = InputHelper.readRequired("Nhập ID sinh viên: ");
-            int status = 4;
             if (InputHelper.confirm("Bạn muốn xóa sinh viên có ID: " + studentID)){
-                status = studentController.deleteStudent(studentID, currentUser.getRole());
+                int status = studentController.deleteStudent(studentID, currentUser.getRole());
+                PrintStatus.printStatusDelete(status, "sinh viên");
+            }else{
+                System.out.println("Đã hủy xóa");
             }
-
-            PrintStatus.printStatusDelete(status, "sinh viên");
 
             if(!InputHelper.confirm("Tiếp tục xóa sinh viên:")){
                 return;
@@ -151,15 +249,15 @@ public class AdminMenu {
                 System.out.println("Không tìm thấy ID sinh viên");
             }else{
                 studentDTO.setFullName(InputHelper.readOptional("Nhập tên sinh viên ", studentDTO.getFullName()));
-                studentDTO.setDOB(InputHelper.readDate("Nhập ngày sinh (dd/MM/yyyy): "));
+                studentDTO.setDOB(InputHelper.readBirthDate("Nhập ngày sinh (dd/MM/yyyy): "));
                 studentDTO.setGender(InputHelper.readGender());
                 studentDTO.setEmail(InputHelper.readOptional("Nhập email ", studentDTO.getEmail()));
                 studentDTO.setPhoneNumber(InputHelper.readOptional("Nhập số điện thoại ", studentDTO.getPhoneNumber()));
                 studentDTO.setLopSinhHoatName(InputHelper.readOptional("Nhập lớp sinh hoạt ", studentDTO.getLopSinhHoatName()));
                 if (studentController.updateStudent(studentDTO, currentUser.getRole())){
-                    System.out.println("Cập nhật lớp sinh viên thành công");
+                    System.out.println("Cập nhật sinh viên thành công");
                 }else{
-                    System.out.println("Cập nhật lớp sinh viên thất bại");
+                    System.out.println("Cập nhật sinh viên thất bại");
                 }
             }
             if(!InputHelper.confirm("Tiếp tục cập nhật sinh viên:")){

@@ -4,6 +4,7 @@ import Controller.LopSinhHoatController;
 import Entity.Faculty;
 import Enums.Role;
 import Repository.IFacultyRepository;
+import Repository.ILecturerRepository;
 import Repository.ILopSinhHoatRepository;
 import Service.IFacultyService;
 import Utils.Validate;
@@ -16,10 +17,13 @@ import java.util.Objects;
 public class FacultyServiceImpl implements IFacultyService {
     private final IFacultyRepository facultyRepository;
     private final ILopSinhHoatRepository lopSinhHoatRepository;
+    private final ILecturerRepository lecturerRepository;
 
-    public FacultyServiceImpl(IFacultyRepository facultyRepository, ILopSinhHoatRepository lopSinhHoatRepository) {
+    public FacultyServiceImpl(IFacultyRepository facultyRepository, ILopSinhHoatRepository lopSinhHoatRepository,
+                              ILecturerRepository lecturerRepository) {
         this.facultyRepository = facultyRepository;
         this.lopSinhHoatRepository = lopSinhHoatRepository;
+        this.lecturerRepository = lecturerRepository;
     }
 
     @Override
@@ -66,6 +70,7 @@ public class FacultyServiceImpl implements IFacultyService {
         if (Objects.isNull(facultyDB)) return false;
         if (Validate.isNullOrEmpty(faculty.getName()) || Validate.hasComma(faculty.getName()))
             return false;
+
         facultyDB.setName(faculty.getName());
         facultyRepository.save(facultyDB);
         return true;
@@ -76,6 +81,7 @@ public class FacultyServiceImpl implements IFacultyService {
         Faculty facultyDB = facultyRepository.findByID(falcutyID);
         if (Objects.isNull(facultyDB)) return 1;
         if(!lopSinhHoatRepository.findByFalcutyID(falcutyID).isEmpty()) return 2;
+        if (!lecturerRepository.findByFacultyID(falcutyID).isEmpty()) return 2;
         if(facultyRepository.deleteFaculty(falcutyID))
             return 3;
         return 4;

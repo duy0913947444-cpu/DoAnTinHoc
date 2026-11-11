@@ -51,7 +51,7 @@ public class StudentRepositoryImpl extends CsvTemplate<Student> implements IStud
 
     @Override
     public LinkedHashMap<String, Student> findAll() {
-        return readAll();
+        return students;
     }
 
     @Override
