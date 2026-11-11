@@ -11,11 +11,6 @@ import java.util.Scanner;
 
 public class InputHelper {
 
-//    int choice = InputHelper.readMenuChoice(0, 4);
-//    String tenKhoa = InputHelper.readRequired("Tên khoa: ");
-//    int soTinChi = InputHelper.readInt("Số tín chỉ: ", 1, 6);
-//    LocalDate ngaySinh = InputHelper.readBirthDate("Ngày sinh (dd/MM/yyyy): ");
-
     private static final Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
 
     // Root

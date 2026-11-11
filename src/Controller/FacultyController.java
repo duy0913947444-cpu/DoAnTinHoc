@@ -36,4 +36,9 @@ public class FacultyController {
         if (!Role.ADMIN.equals(role)) return 0;
         return facultyService.deleteFalcuty(falcutyID);
     }
+
+    public Faculty findByID(Role role, String facultyID) {
+        if (!Role.ADMIN.equals(role)) return null;
+        return facultyService.findByID(facultyID);
+    }
 }

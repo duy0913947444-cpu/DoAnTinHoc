@@ -16,4 +16,6 @@ public interface IFacultyService {
     boolean updateFaculty(Faculty faculty);
 
     int deleteFalcuty(String falcutyID);
+
+    Faculty findByID(String facultyID);
 }

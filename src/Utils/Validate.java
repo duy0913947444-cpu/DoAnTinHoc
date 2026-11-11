@@ -29,6 +29,18 @@ public class Validate {
         return s.contains(",");
     }
 
+    public static boolean isSoTinChi(Integer soTinChi){
+        if (Objects.isNull(soTinChi)) return false;
+        if (soTinChi < 1 || soTinChi > 6) return false;
+        return true;
+    }
+
+    public static boolean isDungChung(Integer soTinChi){
+        if (Objects.isNull(soTinChi)) return false;
+        if (soTinChi < 0 || soTinChi > 1) return false;
+        return true;
+    }
+
     // validate email
     public static boolean isEmail(String s) {
         return s.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");

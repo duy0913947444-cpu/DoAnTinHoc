@@ -39,7 +39,7 @@ public class LecturerRepositoryImpl extends CsvTemplate<Lecturer> implements ILe
         cols[7] = entity.getStatus().toString();
         return cols;
     }
-    
+
     @Override
     public LinkedHashMap<String, Lecturer> findAll() {
         return lecturers;

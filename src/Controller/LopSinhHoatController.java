@@ -40,4 +40,10 @@ public class LopSinhHoatController {
         if(!Role.ADMIN.equals(role)) return 0;
         return lopSinhHoatService.deleteLopSinhHoat(lopSinhHoatID);
     }
+
+    public LopSinhHoatDTO findByLopSinHoatByID(Role role, String lopSinhHoatID) {
+        if(!Role.ADMIN.equals(role)) return null;
+        return lopSinhHoatService.findByLopSinhHoatID(lopSinhHoatID);
+
+    }
 }

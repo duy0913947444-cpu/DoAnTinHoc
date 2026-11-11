@@ -40,7 +40,6 @@ public abstract class CsvTemplate<T> {
         return results;
     }
     public void writeAll(LinkedHashMap<String, T> entities){
-
         try(BufferedWriter bw = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(this.path), StandardCharsets.UTF_8))){
             bw.write(this.header);

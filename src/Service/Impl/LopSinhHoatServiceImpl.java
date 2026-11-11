@@ -92,4 +92,16 @@ public class LopSinhHoatServiceImpl implements ILopSinhHoatService {
             return 3;
         return 4;
     }
+
+    @Override
+    public LopSinhHoatDTO findByLopSinhHoatID(String lopSinhHoatID) {
+        LopSinhHoat lopSinhHoat = lopSinhHoatRepository.findLopSinhHoatByID(lopSinhHoatID);
+        if (Objects.isNull(lopSinhHoat)) return null;
+
+        Faculty faculty = facultyRepository.findByID(lopSinhHoat.getFacultyID());
+        if (Objects.isNull(faculty)) return null;
+
+        return new LopSinhHoatDTO(lopSinhHoat.getId(), lopSinhHoat.getName(),
+                faculty.getName());
+    }
 }

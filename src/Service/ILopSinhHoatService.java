@@ -15,4 +15,6 @@ public interface ILopSinhHoatService {
     boolean updateLopSinhHoat(LopSinhHoatDTO lopSinhHoatDTO);
 
     int deleteLopSinhHoat(String lopSinhHoatID);
+
+    LopSinhHoatDTO findByLopSinhHoatID(String lopSinhHoatID);
 }

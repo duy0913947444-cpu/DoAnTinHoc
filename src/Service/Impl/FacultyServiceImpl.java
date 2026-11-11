@@ -6,6 +6,7 @@ import Enums.Role;
 import Repository.IFacultyRepository;
 import Repository.ILecturerRepository;
 import Repository.ILopSinhHoatRepository;
+import Repository.ISubjectRepository;
 import Service.IFacultyService;
 import Utils.Validate;
 
@@ -18,12 +19,14 @@ public class FacultyServiceImpl implements IFacultyService {
     private final IFacultyRepository facultyRepository;
     private final ILopSinhHoatRepository lopSinhHoatRepository;
     private final ILecturerRepository lecturerRepository;
+    private final ISubjectRepository subjectRepository;
 
     public FacultyServiceImpl(IFacultyRepository facultyRepository, ILopSinhHoatRepository lopSinhHoatRepository,
-                              ILecturerRepository lecturerRepository) {
+                              ILecturerRepository lecturerRepository, ISubjectRepository subjectRepository) {
         this.facultyRepository = facultyRepository;
         this.lopSinhHoatRepository = lopSinhHoatRepository;
         this.lecturerRepository = lecturerRepository;
+        this.subjectRepository = subjectRepository;
     }
 
     @Override
@@ -56,6 +59,7 @@ public class FacultyServiceImpl implements IFacultyService {
     public boolean createFaculty(Faculty facultyRequest) {
         Faculty faculty = facultyRepository.findByID(facultyRequest.getId());
         if (Objects.nonNull(faculty)) return false;
+
         if (Validate.isNullOrEmpty(facultyRequest.getName()) || Validate.hasComma(facultyRequest.getName()))
             return false;
         //faculty name is unique
@@ -80,10 +84,16 @@ public class FacultyServiceImpl implements IFacultyService {
     public int deleteFalcuty(String falcutyID) {
         Faculty facultyDB = facultyRepository.findByID(falcutyID);
         if (Objects.isNull(facultyDB)) return 1;
-        if(!lopSinhHoatRepository.findByFalcutyID(falcutyID).isEmpty()) return 2;
-        if (!lecturerRepository.findByFacultyID(falcutyID).isEmpty()) return 2;
+        if(!lopSinhHoatRepository.findByFalcutyID(falcutyID).isEmpty() || !lecturerRepository.findByFacultyID(falcutyID).isEmpty()
+            || !subjectRepository.findByFaculty(falcutyID).isEmpty())
+            return 2;
         if(facultyRepository.deleteFaculty(falcutyID))
             return 3;
         return 4;
+    }
+
+    @Override
+    public Faculty findByID(String facultyID) {
+        return facultyRepository.findByID(facultyID);
     }
 }

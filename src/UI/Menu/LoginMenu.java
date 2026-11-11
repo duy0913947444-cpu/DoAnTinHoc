@@ -13,14 +13,16 @@ public class LoginMenu {
     private final LopSinhHoatController lopSinhHoatController;
     private final StudentController studentController;
     private final LecturerController lecturerController;
+    private final SubjectController subjectController;
 
     public LoginMenu(AccountController accountController, FacultyController facultyController, LopSinhHoatController lopSinhHoatController,
-                     StudentController studentController, LecturerController lecturerController) {
+                     StudentController studentController, LecturerController lecturerController, SubjectController subjectController) {
         this.accountController = accountController;
         this.facultyController = facultyController;
         this.lopSinhHoatController = lopSinhHoatController;
         this.studentController = studentController;
         this.lecturerController = lecturerController;
+        this.subjectController = subjectController;
     }
 
     private CurrentUser login(){
@@ -51,7 +53,7 @@ public class LoginMenu {
         switch (currentUser.getRole()){
             case Role.ADMIN:
                 AdminMenu adminMenu = new AdminMenu(currentUser, accountController, facultyController
-                        ,lopSinhHoatController, studentController, lecturerController);
+                        ,lopSinhHoatController, studentController, lecturerController, subjectController);
                 adminMenu.menu();
                 break;
             case Role.GIANG_VIEN:

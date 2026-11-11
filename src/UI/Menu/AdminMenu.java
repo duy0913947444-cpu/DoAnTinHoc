@@ -1,10 +1,7 @@
 package UI.Menu;
 
 import Controller.*;
-import DTO.CurrentUser;
-import DTO.LecturerDTO;
-import DTO.LopSinhHoatDTO;
-import DTO.StudentDTO;
+import DTO.*;
 import Entity.Faculty;
 import Enums.PersonStatus;
 import UI.InputHelper;
@@ -23,15 +20,18 @@ public class AdminMenu {
     private final LopSinhHoatController lopSinhHoatController;
     private final StudentController studentController;
     private final LecturerController lecturerController;
+    private final SubjectController subjectController;
 
     public AdminMenu(CurrentUser currentUser, AccountController accountController, FacultyController facultyController,
-                     LopSinhHoatController lopSinhHoatController, StudentController studentController, LecturerController lecturerController) {
+                     LopSinhHoatController lopSinhHoatController, StudentController studentController, LecturerController lecturerController,
+                     SubjectController subjectController) {
         this.currentUser = currentUser;
         this.accountController = accountController;
         this.facultyController = facultyController;
         this.lopSinhHoatController = lopSinhHoatController;
         this.studentController = studentController;
         this.lecturerController = lecturerController;
+        this.subjectController = subjectController;
     }
 
     private void printMainMenu() {
@@ -71,7 +71,7 @@ public class AdminMenu {
                     manageLecturer();
                     break;
                 case 5:
-                    printCrudMenu("môn học");
+                    manageSubject();
                     break;
                 case 6:
                     printSemesterMenu();
@@ -102,6 +102,100 @@ public class AdminMenu {
             }
         }
     }
+
+    private void manageSubject() {
+        while(true){
+            printCrudMenu("môn học");
+            int choice = InputHelper.readMenuChoice(0,4);
+            switch (choice){
+                case 0:
+                    return;
+                case 1:
+                    findAllSubject();
+                    break;
+                case 2:
+                    createSubject();
+                    break;
+                case 3:
+                    updateSubject();
+                    break;
+                case 4:
+                    deleteSubject();
+                    break;
+            }
+        }
+    }
+
+    private void deleteSubject() {
+        while(true){
+            String subjectID = InputHelper.readRequired("Nhập ID môn học: ");
+            if (InputHelper.confirm("Bạn muốn xóa môn học có ID: " + subjectID)){
+                int status = subjectController.deleteSubject(subjectID, currentUser.getRole());
+                PrintStatus.printStatusDelete(status, "môn học");
+            }else{
+                System.out.println("Đã hủy xóa");
+            }
+
+            if(!InputHelper.confirm("Tiếp tục xóa môn học:")){
+                return;
+            }
+        }
+    }
+
+    private void updateSubject() {
+        while(true){
+            String subjectID = InputHelper.readRequired("Nhập ID môn học: ");
+            SubjectDTO subjectDTO = subjectController.findByID(subjectID, currentUser.getRole());
+            if (Objects.isNull(subjectDTO)){
+                System.out.println("Không tìm thấy ID môn học");
+            }else{
+                subjectDTO.setName(InputHelper.readOptional("Nhập tên môn học ", subjectDTO.getName()));
+                subjectDTO.setSoTinChi(InputHelper.readInt("Số tín chỉ (1-6): ", 1, 6));
+                subjectDTO.setFacultyName(InputHelper.readOptional("Nhập khoa:", subjectDTO.getFacultyName()));
+                subjectDTO.setDungChung(InputHelper.readInt("Số dùng chung (0-1): ", 0, 1));
+                if (subjectController.updateSubject(subjectDTO, currentUser.getRole())){
+                    System.out.println("Cập nhật môn học thành công");
+                }else{
+                    System.out.println("Cập nhật môn học thất bại");
+                }
+            }
+            if(!InputHelper.confirm("Tiếp tục cập nhật môn học:")){
+                return;
+            }
+        }
+    }
+
+    private void createSubject() {
+        while(true){
+            SubjectDTO subjectDTO = new SubjectDTO();
+            subjectDTO.setId(InputHelper.readRequired("Nhập ID môn học: "));
+            subjectDTO.setName(InputHelper.readRequired("Nhập tên môn học: "));
+            subjectDTO.setSoTinChi(InputHelper.readInt("Nhập số tín chỉ: ",1,6));
+            subjectDTO.setFacultyName(InputHelper.readRequired("Nhập tên khoa: "));
+            subjectDTO.setDungChung(InputHelper.readInt("Môn có dùng chung không (1.Có | 0.Không): ",0,1));
+
+            if (subjectController.createSubject(subjectDTO, currentUser.getRole())){
+                System.out.println("Tạo môn học thành công");
+            }else{
+                System.out.println("Tạo môn học thất bại");
+            }
+
+            if(!InputHelper.confirm("Tiếp tục tạo môn học:")){
+                return;
+            }
+        }
+    }
+
+    private void findAllSubject() {
+        List<String[]> rows = new ArrayList<>();
+        for (SubjectDTO subjectDTO : subjectController.findAll(currentUser.getRole())) {
+            rows.add(new String[]{subjectDTO.getId() ,subjectDTO.getName(), subjectDTO.getSoTinChi().toString(),
+                        subjectDTO.getFacultyName(), subjectDTO.getDungChung().toString()});
+        }
+        TablePrinter.print(new String[]{"Mã môn học", "Tên môn học", "Số tín chỉ", "Tên khoa", "Dùng chung"}, rows);
+
+    }
+
     private void manageLecturer() {
         while(true){
             printCrudMenu("giảng viên");
@@ -363,14 +457,21 @@ public class AdminMenu {
 
     private void updateLopSinhHoat() {
         while(true){
-            LopSinhHoatDTO lopSinhHoatDTO = new LopSinhHoatDTO();
-            lopSinhHoatDTO.setId(InputHelper.readRequired("Nhập ID lớp sinh hoạt cần cập nhật: "));
-            lopSinhHoatDTO.setName(InputHelper.readRequired("Nhập tên lớp sinh hoạt: "));
-            lopSinhHoatDTO.setFacultyName(InputHelper.readRequired("Nhập tên khoa của lớp: "));
-            if (lopSinhHoatController.updateLopSinhHoat(lopSinhHoatDTO, currentUser.getRole())){
-                System.out.println("Cập nhật lớp sinh hoạt thành công");
+            String lopSinhHoatID = InputHelper.readRequired("Nhập ID lớp sinh hoạt cần cập nhật: ");
+            LopSinhHoatDTO lopSinhHoatDTO = lopSinhHoatController.findByLopSinHoatByID(
+                    currentUser.getRole() , lopSinhHoatID);
+
+            if (Objects.isNull(lopSinhHoatDTO)){
+                System.out.println("Không tìm thấy lớp sinh hoạt");
             }else{
-                System.out.println("Cập nhật lớp sinh hoạt thất bại");
+                lopSinhHoatDTO.setName(InputHelper.readOptional("Nhập tên lớp sinh hoạt: ", lopSinhHoatDTO.getName()));
+                lopSinhHoatDTO.setFacultyName(InputHelper.readOptional("Nhập tên khoa của lớp: ", lopSinhHoatDTO.getFacultyName()));
+
+                if (lopSinhHoatController.updateLopSinhHoat(lopSinhHoatDTO, currentUser.getRole())){
+                    System.out.println("Cập nhật lớp sinh hoạt thành công");
+                }else{
+                    System.out.println("Cập nhật lớp sinh hoạt thất bại");
+                }
             }
 
             if(!InputHelper.confirm("Tiếp tục cập nhật lớp sinh hoạt:")){
@@ -421,15 +522,18 @@ public class AdminMenu {
 
     private void updateFalcuty() {
         while(true){
-            Faculty updateFaculty = new Faculty();
-            updateFaculty.setId(InputHelper.readRequired("Nhập ID khoa: "));
-            updateFaculty.setName(InputHelper.readRequired("Nhập tên khoa: "));
-            if (facultyController.updateFalcuty(updateFaculty, currentUser.getRole())){
-                System.out.println("Cập nhật khoa thành công");
+            String facultyID = InputHelper.readRequired("Nhập ID khoa: ");
+            Faculty updateFaculty = facultyController.findByID(currentUser.getRole() ,facultyID);
+            if (Objects.isNull(updateFaculty)){
+                System.out.println("Không tìm thấy khoa");
             }else{
-                System.out.println("Cập nhật khoa thất bại");
+                updateFaculty.setName(InputHelper.readOptional("Nhập tên khoa: ", updateFaculty.getName()));
+                if (facultyController.updateFalcuty(updateFaculty, currentUser.getRole())){
+                    System.out.println("Cập nhật khoa thành công");
+                }else{
+                    System.out.println("Cập nhật khoa thất bại");
+                }
             }
-
             if(!InputHelper.confirm("Tiếp tục cập nhật khoa:")){
                 return;
             }
