@@ -8,4 +8,10 @@ public interface IStudentService {
     ArrayList<StudentDTO> findAll();
 
     boolean createStudent(StudentDTO studentDTO);
+
+    StudentDTO findByID(String studentID);
+
+    boolean updateStudent(StudentDTO studentDTO);
+
+    int deleteByID(String studentID);
 }

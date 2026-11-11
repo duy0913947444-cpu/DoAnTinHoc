@@ -13,12 +13,13 @@ public class StudentDTO {
     private String email;
     private String phoneNumber;
     private String lopSinhHoatName;
+    private String facultyName;
     private PersonStatus personStatus;
 
     public StudentDTO() {
     }
 
-    public StudentDTO(String id, String fullName, LocalDate DOB, Gender gender, String email, String phoneNumber, String lopSinhHoatName, PersonStatus personStatus) {
+    public StudentDTO(String id, String fullName, LocalDate DOB, Gender gender, String email, String phoneNumber, String lopSinhHoatName, String facultyName, PersonStatus personStatus) {
         this.id = id;
         this.fullName = fullName;
         this.DOB = DOB;
@@ -26,7 +27,16 @@ public class StudentDTO {
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.lopSinhHoatName = lopSinhHoatName;
+        this.facultyName = facultyName;
         this.personStatus = personStatus;
+    }
+
+    public String getFacultyName() {
+        return facultyName;
+    }
+
+    public void setFacultyName(String facultyName) {
+        this.facultyName = facultyName;
     }
 
     public String getId() {

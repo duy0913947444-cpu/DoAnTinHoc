@@ -113,6 +113,10 @@ public class InputHelper {
         int choice = readInt("Giới tính (1. Nam, 2. Nữ): ", 1, 2);
         return choice == 1 ? Gender.NAM : Gender.NU;
     }
+    public static PersonStatus readPersonStatus() {
+        int choice = readInt("Trạng thái (1. Hoạt động, 2. Đã xóa): ", 1, 2);
+        return choice == 1 ? PersonStatus.DANG_HOAT_DONG : PersonStatus.DA_XOA;
+    }
 
     // Hỏi trước khi xóa
     public static boolean confirm(String prompt) {
@@ -131,7 +135,7 @@ public class InputHelper {
     // Dùng khi sửa: hiện giá trị cũ, Enter thì giữ nguyên
     public static String readOptional(String prompt, String currentValue) {
         while (true) {
-            String value = readLine(prompt + " [" + currentValue + "]: ");
+            String value = readLine(prompt + " [" + currentValue + "] (enter để giữ): ");
             if (value.isEmpty()) {
                 return currentValue;
             }

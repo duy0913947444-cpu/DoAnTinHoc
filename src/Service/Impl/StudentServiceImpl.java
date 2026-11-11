@@ -3,12 +3,15 @@ package Service.Impl;
 import DTO.LopSinhHoatDTO;
 import DTO.StudentDTO;
 import Entity.Account;
+import Entity.Faculty;
 import Entity.LopSinhHoat;
 import Entity.Student;
 import Enums.Gender;
+import Enums.PersonStatus;
 import Enums.Role;
 import Enums.Status;
 import Repository.IAccountRepository;
+import Repository.IFacultyRepository;
 import Repository.ILopSinhHoatRepository;
 import Repository.IStudentRepository;
 import Service.IStudentService;
@@ -24,12 +27,14 @@ public class StudentServiceImpl implements IStudentService {
     private final IStudentRepository studentRepository;
     private final ILopSinhHoatRepository lopSinhHoatRepository;
     private final IAccountRepository accountRepository;
+    private final IFacultyRepository facultyRepository;
 
     public StudentServiceImpl(IStudentRepository studentRepository, ILopSinhHoatRepository lopSinhHoatRepository,
-                              IAccountRepository accountRepository) {
+                              IAccountRepository accountRepository, IFacultyRepository facultyRepository) {
         this.studentRepository = studentRepository;
         this.lopSinhHoatRepository = lopSinhHoatRepository;
         this.accountRepository = accountRepository;
+        this.facultyRepository = facultyRepository;
     }
 
 
@@ -40,6 +45,8 @@ public class StudentServiceImpl implements IStudentService {
         for (Student student: students.values()){
             LopSinhHoat lopSinhHoat = lopSinhHoatRepository.findLopSinhHoatByID(student.getLop_sinh_hoat_id());
             if (Objects.isNull(lopSinhHoat)) continue;
+            Faculty faculty = facultyRepository.findByID(lopSinhHoat.getFacultyID());
+            if (Objects.isNull(faculty)) continue;
             StudentDTO studentDTO = new StudentDTO();
             studentDTO.setId(student.getId());
             studentDTO.setFullName(student.getFullName());
@@ -48,6 +55,7 @@ public class StudentServiceImpl implements IStudentService {
             studentDTO.setEmail(student.getEmail());
             studentDTO.setPhoneNumber(student.getPhoneNumber());
             studentDTO.setLopSinhHoatName(lopSinhHoat.getName());
+            studentDTO.setFacultyName(faculty.getName());
             studentDTO.setPersonStatus(student.getPersonStatus());
             result.add(studentDTO);
         }
@@ -69,7 +77,7 @@ public class StudentServiceImpl implements IStudentService {
             return false;
         if (Validate.isNullOrEmpty(studentDTO.getEmail()) || Validate.hasComma(studentDTO.getEmail())
                 ||!Validate.isEmail(studentDTO.getEmail())) return false;
-        if (Objects.isNull(studentDTO.getDOB()) || Objects.isNull(studentDTO.getGender())
+        if (!Validate.isValidBirthDate(studentDTO.getDOB()) || Objects.isNull(studentDTO.getGender())
                 || !Validate.isPhone(studentDTO.getPhoneNumber())) return false;
 
         Student student = new Student();
@@ -87,6 +95,83 @@ public class StudentServiceImpl implements IStudentService {
         studentRepository.save(student);
         return true;
     }
+
+    @Override
+    public StudentDTO findByID(String studentID) {
+        Student student = studentRepository.findByID(studentID);
+        if (Objects.isNull(student)) return null;
+
+        LopSinhHoat lopSinhHoat = lopSinhHoatRepository.findLopSinhHoatByID(student.getLop_sinh_hoat_id());
+        if (Objects.isNull(lopSinhHoat)) return null;
+
+        Faculty faculty = facultyRepository.findByID(lopSinhHoat.getFacultyID());
+        if (Objects.isNull(faculty)) return null;
+
+        return new StudentDTO(student.getId(), student.getFullName(), student.getDOB(),
+                student.getGender(), student.getEmail(), student.getPhoneNumber(),
+                lopSinhHoat.getName(), faculty.getName(), student.getPersonStatus());
+    }
+
+    @Override
+    public boolean updateStudent(StudentDTO studentDTO) {
+        Student student = studentRepository.findByID(studentDTO.getId());
+        if (Objects.isNull(student)) return false;
+
+        LopSinhHoat lopSinhHoat = null;
+        if (!Validate.isNullOrEmpty(studentDTO.getLopSinhHoatName())){
+            if (Validate.hasComma(studentDTO.getLopSinhHoatName())){
+                return false;
+            }
+            lopSinhHoat = lopSinhHoatRepository.findLopSinhHoatByName(studentDTO.getLopSinhHoatName());
+        }
+
+        if (Objects.isNull(lopSinhHoat)) return false;
+
+        if (Validate.isNullOrEmpty(studentDTO.getFullName()) || Validate.hasComma(studentDTO.getFullName())){
+            return false;
+        }
+
+        if(!Validate.isValidBirthDate(studentDTO.getDOB()))
+            return false;
+
+        if (Validate.isNullOrEmpty(studentDTO.getEmail()) || Validate.hasComma(studentDTO.getEmail())
+                || !Validate.isEmail(studentDTO.getEmail())){
+            return false;
+        }
+
+        if (!Validate.isPhone(studentDTO.getPhoneNumber()))
+            return false;
+
+        if (Validate.isNullOrEmpty(studentDTO.getGender().toString()))
+            return false;
+
+        student.setLop_sinh_hoat_id(lopSinhHoat.getId());
+        student.setFullName(studentDTO.getFullName());
+        student.setDOB(studentDTO.getDOB());
+        student.setEmail(studentDTO.getEmail());
+        student.setPhoneNumber(studentDTO.getPhoneNumber());
+        student.setGender(studentDTO.getGender());
+        studentRepository.save(student);
+        return true;
+    }
+
+    @Override
+    public int deleteByID(String studentID) {
+        Student student = studentRepository.findByID(studentID);
+        if (Objects.isNull(student)) return 1;
+        if (PersonStatus.DA_XOA.equals(student.getPersonStatus())) return 4;
+        Account account = accountRepository.findByName(studentID);
+        if (Objects.nonNull(account)) {
+            account.setStatus(Status.BI_KHOA);
+            accountRepository.save(account);
+        }else{
+            return 4;
+        }
+        student.setPersonStatus(PersonStatus.DA_XOA);
+        studentRepository.save(student);
+        return 3;
+    }
+
     private void createAccount(Student student){
         String salt = GeneratePasswordUtil.generateSalt();
         Account account = new Account(student.getId(),

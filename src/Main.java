@@ -30,7 +30,7 @@ public class Main {
     private static IAccountService accountService = new AccountServiceImpl(accountRepository);
     private static IFacultyService facultyService = new FacultyServiceImpl(facultyRepository, lopSinhHoatRepository);
     private static ILopSinhHoatService lopSinhHoatService = new LopSinhHoatServiceImpl(lopSinhHoatRepository, facultyRepository, studentRepository);
-    private static IStudentService studentService = new StudentServiceImpl(studentRepository, lopSinhHoatRepository, accountRepository);
+    private static IStudentService studentService = new StudentServiceImpl(studentRepository, lopSinhHoatRepository, accountRepository, facultyRepository);
 
     private static AccountController accountController = new AccountController(accountService);
     private static FacultyController facultyController = new FacultyController(facultyService);

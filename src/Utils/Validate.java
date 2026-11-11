@@ -16,6 +16,11 @@ public class Validate {
         return Objects.isNull(s) || s.isEmpty() || s.isBlank();
     }
 
+    // validate ngày sinh: phải có giá trị và không ở tương lai
+    public static boolean isValidBirthDate(LocalDate date) {
+        return Objects.nonNull(date) && !date.isAfter(LocalDate.now());
+    }
+
     public static boolean isNumberNuLL(Integer integer){
         return Objects.isNull(integer);
     }
