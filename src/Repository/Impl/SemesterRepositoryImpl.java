@@ -65,24 +65,15 @@ public class SemesterRepositoryImpl extends CsvTemplate<Semester> implements ISe
     }
 
     @Override
-    public boolean deleteById(Integer id) {
-//        if (Objects.nonNull(semesters.get(id))){
-//            this.semesters.remove(id);
-//            writeAll(this.semesters);
-//            return true;
-//        }
-        return false;
+    public Semester findByID(String id) {
+        return semesters.get(id);
     }
 
     @Override
-    public boolean deleteByName(String name) {
-//        for (int i = 0; i < this.semesters.size(); i++){
-//            if(name.equalsIgnoreCase(this.semesters.get(i).getName())){
-//                this.semesters.remove(i);
-//                writeAll(this.semesters);
-//                return true;
-//            }
-//        }
-        return false;
+    public Semester findByName(String name) {
+        for (Semester semester: semesters.values()){
+            if (semester.getName().equalsIgnoreCase(name)) return semester;
+        }
+        return null;
     }
 }

@@ -16,6 +16,7 @@ import Utils.Validate;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Objects;
 
 public class LecturerServiceImpl implements ILecturerService {
@@ -159,6 +160,29 @@ public class LecturerServiceImpl implements ILecturerService {
         lecturer.setStatus(PersonStatus.DA_XOA);
         lecturerRepository.save(lecturer);
         return 3;
+    }
+
+    @Override
+    public List<LecturerDTO> findLecturerByName(String lecturerName) {
+        LinkedHashMap<String, Lecturer> lecturers = lecturerRepository.findAll();
+        ArrayList<LecturerDTO> result = new ArrayList<>();
+        for (Lecturer lecturer: lecturers.values()){
+            if (lecturer.getFullName().equalsIgnoreCase(lecturerName)){
+                Faculty faculty = facultyRepository.findByID(lecturer.getFacultyID());
+                if (Objects.isNull(faculty)) continue;
+                LecturerDTO lecturerDTO = new LecturerDTO();
+                lecturerDTO.setId(lecturer.getId());
+                lecturerDTO.setFullName(lecturer.getFullName());
+                lecturerDTO.setDOB(lecturer.getDOB());
+                lecturerDTO.setGender(lecturer.getGender());
+                lecturerDTO.setEmail(lecturer.getEmail());
+                lecturerDTO.setPhoneNumber(lecturer.getPhoneNumber());
+                lecturerDTO.setFacultyName(faculty.getName());
+                lecturerDTO.setStatus(lecturer.getStatus());
+                result.add(lecturerDTO);
+            }
+        }
+        return result;
     }
 
     private void createAccount(Lecturer lecturer){

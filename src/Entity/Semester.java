@@ -62,4 +62,5 @@ public class Semester {
     public void setStatus(SemesterStatus status) {
         this.status = status;
     }
+
 }

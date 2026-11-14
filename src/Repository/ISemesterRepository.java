@@ -10,7 +10,7 @@ public interface ISemesterRepository {
 
     void save(Semester semester);
 
-    boolean deleteById(Integer id);
+    Semester findByID(String id);
 
-    boolean deleteByName(String name);
+    Semester findByName(String name);
 }

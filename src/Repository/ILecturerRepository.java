@@ -13,4 +13,5 @@ public interface ILecturerRepository {
     ArrayList<Lecturer> findByFacultyID(String facultyID);
 
     Lecturer findByID(String id);
+
 }

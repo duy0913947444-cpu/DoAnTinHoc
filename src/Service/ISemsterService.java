@@ -9,5 +9,11 @@ public interface ISemsterService {
 
     ArrayList<Semester> findByName(String subString);
 
-    int createSemester(ArrayList<Semester> semesterRequests);
+    boolean createSemester(Semester semester);
+
+    Semester findByID(String semesterID);
+
+    boolean updateSemester(Semester semester);
+
+    int changeStatus(String semesterID);
 }

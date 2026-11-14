@@ -13,6 +13,9 @@ public class Main {
     private static final IStudentRepository studentRepository = new StudentRepositoryImpl();
     private static final ILecturerRepository lecturerRepository = new LecturerRepositoryImpl();
     private static final ISubjectRepository subjectRepository = new SubjectRepositoryImpl();
+    private static final ISemesterRepository semesterRepository = new SemesterRepositoryImpl();
+    private static final ILopHocPhanRepository lopHocPhanRepository = new LopHocPhanRepositoryImpl();
+    private static final IRegisterCourseRepository registerCourseRepository = new RegisterCourseRepositoryImpl();
 
     private static final IAccountService accountService = new AccountServiceImpl(accountRepository);
     private static final IFacultyService facultyService = new FacultyServiceImpl(facultyRepository,
@@ -25,6 +28,11 @@ public class Main {
             facultyRepository,accountRepository);
     private static final ISubjectService subjectService = new SubjectServiceImpl(subjectRepository,
             facultyRepository);
+    private static final ISemsterService semesterService = new SemesterServiceImpl(semesterRepository,
+            lopHocPhanRepository);
+    private static final ILopHocPhanService lopHocPhanService = new LopHocPhanServiceImpl(lopHocPhanRepository,
+            lecturerRepository, semesterRepository, subjectRepository, registerCourseRepository);
+    private static final IRegisterCourseService registerCourseService = new RegisterCourseServiceImpl(registerCourseRepository);
 
     private static final AccountController accountController = new AccountController(accountService);
     private static final FacultyController facultyController = new FacultyController(facultyService);
@@ -32,10 +40,15 @@ public class Main {
     private static final StudentController studentController = new StudentController(studentService);
     private static final LecturerController lecturerController = new LecturerController(lecturerService);
     private static final SubjectController subjectController = new SubjectController(subjectService);
+    private static final SemesterController semesterController = new SemesterController(semesterService);
+    private static final LopHocPhanController lopHocPhanController = new LopHocPhanController(lopHocPhanService);
+    private static final RegisterCourseController registerCourseController = new RegisterCourseController(registerCourseService);
+
 
     public static void main(String[] args) {
         LoginMenu loginMenu = new LoginMenu(accountController, facultyController, lopSinhHoatController,
-                studentController,lecturerController, subjectController);
+                studentController,lecturerController, subjectController, semesterController,
+                lopHocPhanController, registerCourseController);
         loginMenu.manageMenu();
     }
 }

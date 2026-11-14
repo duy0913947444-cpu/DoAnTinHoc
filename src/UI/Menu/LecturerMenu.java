@@ -14,7 +14,7 @@ public class LecturerMenu {
     }
     private void printMenu() {
         System.out.println("====== MENU GIẢNG VIÊN ======");
-        System.out.println("1. Xem lớp học phần tôi dạy theo học kỳ");
+        System.out.println("1. Xem lớp học phần dạy theo học kỳ");
         System.out.println("2. Xem danh sách sinh viên của lớp");
         System.out.println("3. Nhập, sửa điểm");
         System.out.println("4. Thống kê điểm lớp");

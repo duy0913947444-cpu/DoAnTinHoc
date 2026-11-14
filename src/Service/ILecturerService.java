@@ -3,6 +3,7 @@ package Service;
 import DTO.LecturerDTO;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public interface ILecturerService {
     ArrayList<LecturerDTO> findAll();
@@ -14,4 +15,6 @@ public interface ILecturerService {
     boolean updateLecturer(LecturerDTO lecturerDTO);
 
     int deleteByID(String lecturerID);
+
+    List<LecturerDTO> findLecturerByName(String lecturerName);
 }

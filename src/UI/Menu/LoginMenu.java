@@ -14,15 +14,24 @@ public class LoginMenu {
     private final StudentController studentController;
     private final LecturerController lecturerController;
     private final SubjectController subjectController;
+    private final SemesterController semesterController;
+    private final LopHocPhanController lopHocPhanController;
+    private final RegisterCourseController registerCourseController;
+
+
 
     public LoginMenu(AccountController accountController, FacultyController facultyController, LopSinhHoatController lopSinhHoatController,
-                     StudentController studentController, LecturerController lecturerController, SubjectController subjectController) {
+                     StudentController studentController, LecturerController lecturerController, SubjectController subjectController,
+                     SemesterController semesterController, LopHocPhanController lopHocPhanController, RegisterCourseController registerCourseController) {
         this.accountController = accountController;
         this.facultyController = facultyController;
         this.lopSinhHoatController = lopSinhHoatController;
         this.studentController = studentController;
         this.lecturerController = lecturerController;
         this.subjectController = subjectController;
+        this.semesterController = semesterController;
+        this.registerCourseController = registerCourseController;
+        this.lopHocPhanController = lopHocPhanController;
     }
 
     private CurrentUser login(){
@@ -53,7 +62,8 @@ public class LoginMenu {
         switch (currentUser.getRole()){
             case Role.ADMIN:
                 AdminMenu adminMenu = new AdminMenu(currentUser, accountController, facultyController
-                        ,lopSinhHoatController, studentController, lecturerController, subjectController);
+                        ,lopSinhHoatController, studentController, lecturerController,
+                        subjectController, semesterController, lopHocPhanController, registerCourseController);
                 adminMenu.menu();
                 break;
             case Role.GIANG_VIEN:
