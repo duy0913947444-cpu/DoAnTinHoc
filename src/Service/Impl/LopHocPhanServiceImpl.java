@@ -1,8 +1,10 @@
 package Service.Impl;
 
-import DTO.LecturerDTO;
 import DTO.LopHocPhanDTO;
-import Entity.*;
+import Entity.Lecturer;
+import Entity.LopHocPhan;
+import Entity.Semester;
+import Entity.Subject;
 import Enums.PersonStatus;
 import Enums.SemesterStatus;
 import Repository.*;
@@ -31,15 +33,31 @@ public class LopHocPhanServiceImpl implements ILopHocPhanService {
     }
 
     @Override
-    public List<LopHocPhanDTO> findAll() {
-        List<LopHocPhan> lopHocPhans = lopHocPhanRepository.findAll();
+    public List<LopHocPhanDTO> findBySemesterName(String semesterName) {
+        if (Validate.isNullOrEmpty(semesterName) || Validate.hasComma(semesterName)) return null;
+        Semester semester = semesterRepository.findByName(semesterName);
+        if (Objects.isNull(semester)) return null;
 
+        return findBySemester(semester);
+    }
+
+    @Override
+    public List<LopHocPhanDTO> findOpenForRegistration() {
+        //Tối đa một học kỳ ở MO_DANG_KY
+        for (Semester semester: semesterRepository.findAll().values()){
+            if (SemesterStatus.MO_DANG_KY.equals(semester.getStatus()))
+                return findBySemester(semester);
+        }
+        return null;
+    }
+
+    //Các lớp của một học kỳ, kèm số tín chỉ và sĩ số hiện tại (số bản ghi đăng ký)
+    private List<LopHocPhanDTO> findBySemester(Semester semester) {
         List<LopHocPhanDTO> lopHocPhanDTOS = new ArrayList<>();
-        for (LopHocPhan lopHocPhan: lopHocPhans){
+        for (LopHocPhan lopHocPhan: lopHocPhanRepository.findBySemesterID(semester.getId())){
             Subject subject = subjectRepository.findByID(lopHocPhan.getSubjectID());
-            Semester semester = semesterRepository.findByID(lopHocPhan.getSemesterID());
             Lecturer lecturer = lecturerRepository.findByID(lopHocPhan.getLecturerID());
-            if (Objects.isNull(subject) || Objects.isNull(semester) || Objects.isNull(lecturer))
+            if (Objects.isNull(subject) || Objects.isNull(lecturer))
                 continue;
 
             LopHocPhanDTO lopHocPhanDTO = new LopHocPhanDTO(
@@ -50,11 +68,40 @@ public class LopHocPhanServiceImpl implements ILopHocPhanService {
                     lecturer.getFullName(),
                     lopHocPhan.getSoSiToiDa()
             );
+            lopHocPhanDTO.setSoTinChi(subject.getSoTinChi());
+            lopHocPhanDTO.setSiSoHienTai(registerCourseRepository.findByLopHocPhanID(lopHocPhan.getId()).size());
             lopHocPhanDTOS.add(lopHocPhanDTO);
         }
         return lopHocPhanDTOS;
     }
 
+    @Override
+    public boolean assignLecturer(String lopHocPhanID, String lecturerID) {
+        LopHocPhan lopHocPhan = lopHocPhanRepository.findByID(lopHocPhanID);
+        if (Objects.isNull(lopHocPhan)) return false;
+
+        if (Validate.isNullOrEmpty(lecturerID) || Validate.hasComma(lecturerID)) return false;
+
+        if (!isValidLecturerAndSize(lecturerID, lopHocPhan.getSoSiToiDa())) return false;
+
+        lopHocPhan.setLecturerID(lecturerID);
+        lopHocPhanRepository.save(lopHocPhan);
+        return true;
+    }
+
+    @Override
+    public boolean setSoSiToiDa(String lopHocPhanID, int soSiToiDa) {
+        LopHocPhan lopHocPhan = lopHocPhanRepository.findByID(lopHocPhanID);
+        if (Objects.isNull(lopHocPhan)) return false;
+
+        if (soSiToiDa <= 0 || soSiToiDa > 150) return false;
+
+        if (soSiToiDa < registerCourseRepository.findByLopHocPhanID(lopHocPhanID).size()) return false;
+
+        lopHocPhan.setSoSiToiDa(soSiToiDa);
+        lopHocPhanRepository.save(lopHocPhan);
+        return true;
+    }
 
     private boolean isValidLecturerAndSize(String lecturerID, int soSiToiDa) {
         Lecturer lecturer = lecturerRepository.findByID(lecturerID);
@@ -69,7 +116,7 @@ public class LopHocPhanServiceImpl implements ILopHocPhanService {
                 || SemesterStatus.MO_DANG_KY.equals(semester.getStatus());
     }
 
-    // Tìm số lớn nhất trong các mã LHPxxx rồi cộng 1, ví dụ LHP001 → LHP002
+
     private String generateLopHocPhanID() {
         int max = 0;
         for (LopHocPhan lopHocPhan : lopHocPhanRepository.findAll()) {
@@ -79,7 +126,7 @@ public class LopHocPhanServiceImpl implements ILopHocPhanService {
                     int number = Integer.parseInt(id.substring(3));
                     if (number > max) max = number;
                 } catch (NumberFormatException e) {
-                    // mã không đúng dạng LHPxxx thì bỏ qua
+
                 }
             }
         }
@@ -149,37 +196,6 @@ public class LopHocPhanServiceImpl implements ILopHocPhanService {
                 lecturer.getFullName(),
                 lopHocPhan.getSoSiToiDa()
         );
-    }
-
-    @Override
-    public boolean updateLopHocPhan(LopHocPhanDTO lopHocPhanDTO) {
-        LopHocPhan lopHocPhan = lopHocPhanRepository.findByID(lopHocPhanDTO.getId());
-        if (Objects.isNull(lopHocPhan)) return false;
-
-        if (Validate.isNullOrEmpty(lopHocPhanDTO.getSubjectName())
-                || Validate.hasComma(lopHocPhanDTO.getSubjectName()))
-            return false;
-        Subject subject = subjectRepository.findByName(lopHocPhanDTO.getSubjectName());
-        if (Objects.isNull(subject)) return false;
-
-        if (Validate.isNullOrEmpty(lopHocPhanDTO.getSemesterName())
-                || Validate.hasComma(lopHocPhanDTO.getSemesterName()))
-            return false;
-        Semester semester = semesterRepository.findByName(lopHocPhanDTO.getSemesterName());
-        if (Objects.isNull(semester)) return false;
-
-        if (Validate.isNullOrEmpty(lopHocPhanDTO.getLecturerID()) || Validate.hasComma(lopHocPhanDTO.getLecturerID()))
-            return false;
-
-        if (!isValidLecturerAndSize(lopHocPhanDTO.getLecturerID(), lopHocPhanDTO.getSoSiToiDa())) return false;
-
-
-        lopHocPhan.setSubjectID(subject.getId());
-        lopHocPhan.setSemesterID(semester.getId());
-        lopHocPhan.setLecturerID(lopHocPhanDTO.getLecturerID());
-        lopHocPhan.setSoSiToiDa(lopHocPhanDTO.getSoSiToiDa());
-        lopHocPhanRepository.save(lopHocPhan);
-        return true;
     }
 
     @Override

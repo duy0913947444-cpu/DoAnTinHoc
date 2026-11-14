@@ -1,10 +1,8 @@
 package Service.Impl;
 
-import Controller.SubjectController;
 import DTO.SubjectDTO;
-import Entity.*;
-import Enums.PersonStatus;
-import Enums.Status;
+import Entity.Faculty;
+import Entity.Subject;
 import Repository.IFacultyRepository;
 import Repository.ISubjectRepository;
 import Service.ISubjectService;

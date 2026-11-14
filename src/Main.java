@@ -23,7 +23,8 @@ public class Main {
     private static final ILopSinhHoatService lopSinhHoatService = new LopSinhHoatServiceImpl(lopSinhHoatRepository,
             facultyRepository, studentRepository);
     private static final IStudentService studentService = new StudentServiceImpl(studentRepository,
-            lopSinhHoatRepository, accountRepository, facultyRepository);
+            lopSinhHoatRepository, accountRepository, facultyRepository, registerCourseRepository,
+            lopHocPhanRepository, semesterRepository);
     private static final ILecturerService lecturerService = new LecturerServiceImpl(lecturerRepository,
             facultyRepository,accountRepository);
     private static final ISubjectService subjectService = new SubjectServiceImpl(subjectRepository,
@@ -32,7 +33,8 @@ public class Main {
             lopHocPhanRepository);
     private static final ILopHocPhanService lopHocPhanService = new LopHocPhanServiceImpl(lopHocPhanRepository,
             lecturerRepository, semesterRepository, subjectRepository, registerCourseRepository);
-    private static final IRegisterCourseService registerCourseService = new RegisterCourseServiceImpl(registerCourseRepository);
+    private static final IRegisterCourseService registerCourseService = new RegisterCourseServiceImpl(registerCourseRepository,
+            lopHocPhanRepository, semesterRepository, subjectRepository, studentRepository, lopSinhHoatRepository);
 
     private static final AccountController accountController = new AccountController(accountService);
     private static final FacultyController facultyController = new FacultyController(facultyService);

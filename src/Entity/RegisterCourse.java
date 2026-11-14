@@ -1,27 +1,39 @@
 package Entity;
 
+import java.math.BigDecimal;
+
 public class RegisterCourse {
     //ma_sv,ma_lhp,diem_chuyen_can,diem_giua_ky,diem_cuoi_ky
-    private String StudentID;
+    private String studentID;
     private String lopHocPhanID;
-    private float diemChuyenCan;
-    private float diemGiuaKy;
-    private float diemCuoiKy;
+    private BigDecimal diemChuyenCan;
+    private BigDecimal diemGiuaKy;
+    private BigDecimal diemCuoiKy;
 
-    public RegisterCourse(String studentID, String lopHocPhanID, float diemChuyenCan, float diemGiuaKy, float diemCuoiKy) {
-        StudentID = studentID;
+    public RegisterCourse(String studentID, String lopHocPhanID, BigDecimal diemChuyenCan, BigDecimal diemGiuaKy, BigDecimal diemCuoiKy) {
+        this.studentID = studentID;
         this.lopHocPhanID = lopHocPhanID;
         this.diemChuyenCan = diemChuyenCan;
         this.diemGiuaKy = diemGiuaKy;
         this.diemCuoiKy = diemCuoiKy;
     }
 
+    //Khóa kép (ma_sv, ma_lhp) dùng làm key trong LinkedHashMap
+    public String getKey() {
+        return studentID + "_" + lopHocPhanID;
+    }
+
+    //Chưa có cột điểm nào được nhập
+    public boolean hasNoScore() {
+        return diemChuyenCan == null && diemGiuaKy == null && diemCuoiKy == null;
+    }
+
     public String getStudentID() {
-        return StudentID;
+        return studentID;
     }
 
     public void setStudentID(String studentID) {
-        StudentID = studentID;
+        studentID = studentID;
     }
 
     public String getLopHocPhanID() {
@@ -32,27 +44,27 @@ public class RegisterCourse {
         this.lopHocPhanID = lopHocPhanID;
     }
 
-    public float getDiemChuyenCan() {
+    public BigDecimal getDiemChuyenCan() {
         return diemChuyenCan;
     }
 
-    public void setDiemChuyenCan(float diemChuyenCan) {
+    public void setDiemChuyenCan(BigDecimal diemChuyenCan) {
         this.diemChuyenCan = diemChuyenCan;
     }
 
-    public float getDiemGiuaKy() {
+    public BigDecimal getDiemGiuaKy() {
         return diemGiuaKy;
     }
 
-    public void setDiemGiuaKy(float diemGiuaKy) {
+    public void setDiemGiuaKy(BigDecimal diemGiuaKy) {
         this.diemGiuaKy = diemGiuaKy;
     }
 
-    public float getDiemCuoiKy() {
+    public BigDecimal getDiemCuoiKy() {
         return diemCuoiKy;
     }
 
-    public void setDiemCuoiKy(float diemCuoiKy) {
+    public void setDiemCuoiKy(BigDecimal diemCuoiKy) {
         this.diemCuoiKy = diemCuoiKy;
     }
 }

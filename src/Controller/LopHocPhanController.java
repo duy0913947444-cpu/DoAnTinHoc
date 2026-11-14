@@ -16,9 +16,25 @@ public class LopHocPhanController {
         this.lopHocPhanService = lopHocPhanService;
     }
 
-    public List<LopHocPhanDTO> findAll(Role role) {
+    //Admin và sinh viên đều xem được lớp đang mở đăng ký
+    public List<LopHocPhanDTO> findOpenForRegistration(Role role) {
+        if (!Role.ADMIN.equals(role) && !Role.SINH_VIEN.equals(role)) return null;
+        return lopHocPhanService.findOpenForRegistration();
+    }
+
+    public List<LopHocPhanDTO> findBySemesterName(String semesterName, Role role) {
         if (!Role.ADMIN.equals(role)) return null;
-        return lopHocPhanService.findAll();
+        return lopHocPhanService.findBySemesterName(semesterName);
+    }
+
+    public boolean assignLecturer(String lopHocPhanID, String lecturerID, Role role) {
+        if (!Role.ADMIN.equals(role)) return false;
+        return lopHocPhanService.assignLecturer(lopHocPhanID, lecturerID);
+    }
+
+    public boolean setSoSiToiDa(String lopHocPhanID, int soSiToiDa, Role role) {
+        if (!Role.ADMIN.equals(role)) return false;
+        return lopHocPhanService.setSoSiToiDa(lopHocPhanID, soSiToiDa);
     }
 
     public boolean createLopHocPhan(LopHocPhanDTO lopHocPhanDTO, Role role) {
@@ -31,10 +47,6 @@ public class LopHocPhanController {
         return lopHocPhanService.findByID(lopHocPhanID);
     }
 
-    public boolean updateLopHocPhan(LopHocPhanDTO lopHocPhanDTO, Role role) {
-        if (!Role.ADMIN.equals(role)) return false;
-        return lopHocPhanService.updateLopHocPhan(lopHocPhanDTO);
-    }
     public int deleteLopHocPhan(String lopHocPhanID, Role role) {
         if (!Role.ADMIN.equals(role)) return 0;
         return lopHocPhanService.deleteLopHocPhan(lopHocPhanID);

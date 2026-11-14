@@ -1,25 +1,19 @@
 package Service.Impl;
 
-import DTO.LopSinhHoatDTO;
 import DTO.StudentDTO;
-import Entity.Account;
-import Entity.Faculty;
-import Entity.LopSinhHoat;
-import Entity.Student;
-import Enums.Gender;
+import Entity.*;
 import Enums.PersonStatus;
 import Enums.Role;
+import Enums.SemesterStatus;
 import Enums.Status;
-import Repository.IAccountRepository;
-import Repository.IFacultyRepository;
-import Repository.ILopSinhHoatRepository;
-import Repository.IStudentRepository;
+import Repository.*;
 import Service.IStudentService;
 import Utils.GeneratePasswordUtil;
 import Utils.Validate;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Objects;
 
 public class StudentServiceImpl implements IStudentService {
@@ -27,13 +21,21 @@ public class StudentServiceImpl implements IStudentService {
     private final ILopSinhHoatRepository lopSinhHoatRepository;
     private final IAccountRepository accountRepository;
     private final IFacultyRepository facultyRepository;
+    private final IRegisterCourseRepository registerCourseRepository;
+    private final ILopHocPhanRepository lopHocPhanRepository;
+    private final ISemesterRepository semesterRepository;
 
     public StudentServiceImpl(IStudentRepository studentRepository, ILopSinhHoatRepository lopSinhHoatRepository,
-                              IAccountRepository accountRepository, IFacultyRepository facultyRepository) {
+                              IAccountRepository accountRepository, IFacultyRepository facultyRepository,
+                              IRegisterCourseRepository registerCourseRepository,
+                              ILopHocPhanRepository lopHocPhanRepository, ISemesterRepository semesterRepository) {
         this.studentRepository = studentRepository;
         this.lopSinhHoatRepository = lopSinhHoatRepository;
         this.accountRepository = accountRepository;
         this.facultyRepository = facultyRepository;
+        this.registerCourseRepository = registerCourseRepository;
+        this.lopHocPhanRepository = lopHocPhanRepository;
+        this.semesterRepository = semesterRepository;
     }
 
 
@@ -162,15 +164,47 @@ public class StudentServiceImpl implements IStudentService {
         if (Objects.isNull(student)) return 1;
         if (PersonStatus.DA_XOA.equals(student.getPersonStatus())) return 4;
         Account account = accountRepository.findByName(studentID);
-        if (Objects.nonNull(account)) {
-            account.setStatus(Status.BI_KHOA);
-            accountRepository.save(account);
-        }else{
-            return 4;
+        if (Objects.isNull(account)) return 4;
+
+
+        //để nếu lỗi giữa chừng thì sinh viên vẫn chưa bị xóa và admin xóa lại được
+        for (RegisterCourse registerCourse: findRegistrationsToDelete(studentID)){
+            registerCourseRepository.deleteRegisterCourse(registerCourse.getStudentID(),
+                    registerCourse.getLopHocPhanID());
         }
+
+        account.setStatus(Status.BI_KHOA);
+        accountRepository.save(account);
+
         student.setPersonStatus(PersonStatus.DA_XOA);
         studentRepository.save(student);
         return 3;
+    }
+
+    @Override
+    public int countRegistrationsToDelete(String studentID) {
+        Student student = studentRepository.findByID(studentID);
+        if (Objects.isNull(student)) return -1;
+        return findRegistrationsToDelete(studentID).size();
+    }
+
+    //giữ bản ghi có ít nhất một cột điểm và mọi bản ghi của học kỳ DA_KET_THUC
+    private List<RegisterCourse> findRegistrationsToDelete(String studentID) {
+        List<RegisterCourse> result = new ArrayList<>();
+        for (RegisterCourse registerCourse: registerCourseRepository.findByStudentID(studentID)){
+            if (!registerCourse.hasNoScore()) continue;
+
+            LopHocPhan lopHocPhan = lopHocPhanRepository.findByID(registerCourse.getLopHocPhanID());
+            if (Objects.isNull(lopHocPhan)) continue;
+            Semester semester = semesterRepository.findByID(lopHocPhan.getSemesterID());
+            if (Objects.isNull(semester)) continue;
+
+            if (SemesterStatus.MO_DANG_KY.equals(semester.getStatus())
+                    || SemesterStatus.DANG_HOC.equals(semester.getStatus())){
+                result.add(registerCourse);
+            }
+        }
+        return result;
     }
 
     private void createAccount(Student student){

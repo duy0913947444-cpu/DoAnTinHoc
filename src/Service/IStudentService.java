@@ -14,4 +14,6 @@ public interface IStudentService {
     boolean updateStudent(StudentDTO studentDTO);
 
     int deleteByID(String studentID);
+
+    int countRegistrationsToDelete(String studentID);
 }

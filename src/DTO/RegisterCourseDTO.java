@@ -1,57 +1,93 @@
 package DTO;
 
-public class RegisterCourseDTO {
-    private String StudentName;
-    private String lopHocPhanName;
-    private float diemChuyenCan;
-    private float diemGiuaKy;
-    private float diemCuoiKy;
+import java.math.BigDecimal;
 
-    public RegisterCourseDTO(String studentName, String lopHocPhanName, float diemChuyenCan, float diemGiuaKy, float diemCuoiKy) {
-        StudentName = studentName;
-        this.lopHocPhanName = lopHocPhanName;
+public class RegisterCourseDTO {
+    private String studentID;
+    private String lopHocPhanID;
+    private String subjectName;
+    private int soTinChi;
+    private String semesterName;
+    private BigDecimal diemChuyenCan;
+    private BigDecimal diemGiuaKy;
+    private BigDecimal diemCuoiKy;
+
+    public RegisterCourseDTO(String studentID, String lopHocPhanID, String subjectName, int soTinChi, String semesterName,
+                             BigDecimal diemChuyenCan, BigDecimal diemGiuaKy, BigDecimal diemCuoiKy) {
+        this.studentID = studentID;
+        this.lopHocPhanID = lopHocPhanID;
+        this.subjectName = subjectName;
+        this.soTinChi = soTinChi;
+        this.semesterName = semesterName;
         this.diemChuyenCan = diemChuyenCan;
         this.diemGiuaKy = diemGiuaKy;
         this.diemCuoiKy = diemCuoiKy;
     }
 
-    public String getStudentName() {
-        return StudentName;
+    public RegisterCourseDTO() {
     }
 
-    public void setStudentName(String studentName) {
-        StudentName = studentName;
+    public String getStudentID() {
+        return studentID;
     }
 
-    public String getLopHocPhanName() {
-        return lopHocPhanName;
+    public void setStudentID(String studentID) {
+        this.studentID = studentID;
     }
 
-    public void setLopHocPhanName(String lopHocPhanName) {
-        this.lopHocPhanName = lopHocPhanName;
+    public String getLopHocPhanID() {
+        return lopHocPhanID;
     }
 
-    public float getDiemChuyenCan() {
+    public void setLopHocPhanID(String lopHocPhanID) {
+        this.lopHocPhanID = lopHocPhanID;
+    }
+
+    public String getSubjectName() {
+        return subjectName;
+    }
+
+    public void setSubjectName(String subjectName) {
+        this.subjectName = subjectName;
+    }
+
+    public int getSoTinChi() {
+        return soTinChi;
+    }
+
+    public void setSoTinChi(int soTinChi) {
+        this.soTinChi = soTinChi;
+    }
+
+    public String getSemesterName() {
+        return semesterName;
+    }
+
+    public void setSemesterName(String semesterName) {
+        this.semesterName = semesterName;
+    }
+
+    public BigDecimal getDiemChuyenCan() {
         return diemChuyenCan;
     }
 
-    public void setDiemChuyenCan(float diemChuyenCan) {
+    public void setDiemChuyenCan(BigDecimal diemChuyenCan) {
         this.diemChuyenCan = diemChuyenCan;
     }
 
-    public float getDiemGiuaKy() {
+    public BigDecimal getDiemGiuaKy() {
         return diemGiuaKy;
     }
 
-    public void setDiemGiuaKy(float diemGiuaKy) {
+    public void setDiemGiuaKy(BigDecimal diemGiuaKy) {
         this.diemGiuaKy = diemGiuaKy;
     }
 
-    public float getDiemCuoiKy() {
+    public BigDecimal getDiemCuoiKy() {
         return diemCuoiKy;
     }
 
-    public void setDiemCuoiKy(float diemCuoiKy) {
+    public void setDiemCuoiKy(BigDecimal diemCuoiKy) {
         this.diemCuoiKy = diemCuoiKy;
     }
 }

@@ -1,16 +1,32 @@
 package UI.Menu;
 
 import Controller.AccountController;
+import Controller.LopHocPhanController;
+import Controller.RegisterCourseController;
 import DTO.CurrentUser;
+import DTO.LopHocPhanDTO;
+import DTO.RegisterCourseDTO;
 import UI.InputHelper;
+import UI.PrintStatus;
+import UI.TablePrinter;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 public class StudentMenu {
     private final CurrentUser currentUser;
     private final AccountController accountController;
+    private final LopHocPhanController lopHocPhanController;
+    private final RegisterCourseController registerCourseController;
 
-    public StudentMenu(CurrentUser currentUser, AccountController accountController) {
+    public StudentMenu(CurrentUser currentUser, AccountController accountController,
+                       LopHocPhanController lopHocPhanController, RegisterCourseController registerCourseController) {
         this.currentUser = currentUser;
         this.accountController = accountController;
+        this.lopHocPhanController = lopHocPhanController;
+        this.registerCourseController = registerCourseController;
     }
 
     private void printMenu() {
@@ -32,16 +48,16 @@ public class StudentMenu {
                 case 0:
                     return;
                 case 1:
-                    // in các lớp thuộc học kỳ đang MO_DANG_KY
+                    findOpenLopHocPhan();
                     break;
                 case 2:
-                    // in lớp đang mở, hỏi mã lớp rồi đăng ký
+                    register();
                     break;
                 case 3:
-                    // in lớp đã đăng ký trong kỳ mở, hỏi mã lớp rồi hủy
+                    cancel();
                     break;
                 case 4:
-                    // hỏi mã học kỳ, in các lớp đã đăng ký
+                    findRegisteredBySemester();
                     break;
                 case 5:
                     // hỏi mã học kỳ, in bảng điểm, GPA, tín chỉ, xếp loại
@@ -54,6 +70,81 @@ public class StudentMenu {
             }
         }
     }
+
+    //In các lớp thuộc học kỳ đang MO_DANG_KY, trả về false nếu không có học kỳ mở
+    private boolean findOpenLopHocPhan() {
+        List<LopHocPhanDTO> lopHocPhanDTOS = lopHocPhanController.findOpenForRegistration(currentUser.getRole());
+        if (Objects.isNull(lopHocPhanDTOS)){
+            System.out.println("Không có học kì nào đang mở đăng ký");
+            return false;
+        }
+
+        List<String[]> rows = new ArrayList<>();
+        for (LopHocPhanDTO lopHocPhanDTO : lopHocPhanDTOS) {
+            rows.add(new String[]{lopHocPhanDTO.getId() , lopHocPhanDTO.getSubjectName(),
+                    String.valueOf(lopHocPhanDTO.getSoTinChi()), lopHocPhanDTO.getSemesterName(), lopHocPhanDTO.getLecturerName(),
+                    lopHocPhanDTO.getSiSoHienTai() + "/" + lopHocPhanDTO.getSoSiToiDa()});
+        }
+        TablePrinter.print(new String[]{"Mã lớp học phần", "Tên môn học", "Số tín chỉ", "Tên học kì", "Tên giảng viên",
+                "Sĩ số"}, rows);
+        return true;
+    }
+
+    private void register() {
+        while (true) {
+            if (!findOpenLopHocPhan()) return;
+
+            String lopHocPhanID = InputHelper.readRequired("Nhập ID lớp học phần muốn đăng ký: ");
+            PrintStatus.printStatusRegister(registerCourseController.register(currentUser.getUserName(),
+                    lopHocPhanID, currentUser));
+
+            if(!InputHelper.confirm("Tiếp tục đăng ký:")){
+                return;
+            }
+        }
+    }
+
+    private void cancel() {
+        while (true) {
+            String lopHocPhanID = InputHelper.readRequired("Nhập ID lớp học phần muốn hủy: ");
+            if (InputHelper.confirm("Bạn muốn hủy đăng ký lớp " + lopHocPhanID)){
+                PrintStatus.printStatusCancel(registerCourseController.cancel(currentUser.getUserName(),
+                        lopHocPhanID, currentUser));
+            }else{
+                System.out.println("Đã hủy thao tác");
+            }
+
+            if(!InputHelper.confirm("Tiếp tục hủy đăng ký:")){
+                return;
+            }
+        }
+    }
+
+    private void findRegisteredBySemester() {
+        String semesterName = InputHelper.readRequired("Nhập tên học kì: ");
+        List<RegisterCourseDTO> registerCourseDTOS = registerCourseController.findByStudentAndSemesterName(
+                currentUser.getUserName(), semesterName, currentUser);
+        if (Objects.isNull(registerCourseDTOS)){
+            System.out.println("Không tìm thấy học kì");
+            return;
+        }
+
+        List<String[]> rows = new ArrayList<>();
+        for (RegisterCourseDTO registerCourseDTO : registerCourseDTOS) {
+            rows.add(new String[]{registerCourseDTO.getLopHocPhanID(), registerCourseDTO.getSubjectName(),
+                    String.valueOf(registerCourseDTO.getSoTinChi()), scoreToText(registerCourseDTO.getDiemChuyenCan()),
+                    scoreToText(registerCourseDTO.getDiemGiuaKy()), scoreToText(registerCourseDTO.getDiemCuoiKy())});
+        }
+        TablePrinter.print(new String[]{"Mã lớp học phần", "Tên môn học", "Số tín chỉ", "Chuyên cần", "Giữa kỳ",
+                "Cuối kỳ"}, rows);
+    }
+
+    //Ô điểm chưa nhập để trống
+    private String scoreToText(BigDecimal score) {
+        if (Objects.isNull(score)) return "";
+        return score.toPlainString();
+    }
+
     private void changePassword() {
         String oldPass = InputHelper.readRequired("Nhập password cũ: ");
         String newPass = InputHelper.readRequired("Nhập password mới: ");

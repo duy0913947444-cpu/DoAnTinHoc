@@ -71,7 +71,8 @@ public class LoginMenu {
                 lecturerMenu.menu();
                 break;
             case Role.SINH_VIEN:
-                StudentMenu studentMenu= new StudentMenu(currentUser, accountController);
+                StudentMenu studentMenu= new StudentMenu(currentUser, accountController,
+                        lopHocPhanController, registerCourseController);
                 studentMenu.menu();
                 break;
         }

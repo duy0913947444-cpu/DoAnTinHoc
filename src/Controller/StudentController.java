@@ -38,4 +38,10 @@ public class StudentController {
         if (!Role.ADMIN.equals(role)) return 0;
         return studentService.deleteByID(studentID);
     }
+
+
+    public int countRegistrationsToDelete(String studentID, Role role) {
+        if (!Role.ADMIN.equals(role)) return -1;
+        return studentService.countRegistrationsToDelete(studentID);
+    }
 }

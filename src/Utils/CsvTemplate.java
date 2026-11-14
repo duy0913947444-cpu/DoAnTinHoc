@@ -23,6 +23,11 @@ public abstract class CsvTemplate<T> {
 
     protected abstract String[] toCols(T entity);
 
+    //Key của dòng trong LinkedHashMap, mặc định là cột đầu; bảng có khóa kép thì override
+    protected String keyOf(String[] cols) {
+        return cols[0];
+    }
+
     public LinkedHashMap<String, T> readAll() {
         LinkedHashMap<String, T> results = new LinkedHashMap<>();
         try(BufferedReader br = new BufferedReader(
@@ -32,7 +37,7 @@ public abstract class CsvTemplate<T> {
             while(Objects.nonNull(line = br.readLine())){
                 if(line.isBlank()) continue;
                 String[] cols = line.split(",", -1);
-                results.put(cols[0], toObject(cols));
+                results.put(keyOf(cols), toObject(cols));
             }
         }catch (IOException e){
             System.out.println(e.getMessage());

@@ -7,6 +7,8 @@ public class LopHocPhanDTO {
     private String lecturerID;
     private String lecturerName;
     private int soSiToiDa;
+    private int soTinChi;
+    private int siSoHienTai;
 
 
 
@@ -76,5 +78,21 @@ public class LopHocPhanDTO {
 
     public void setSoSiToiDa(int soSiToiDa) {
         this.soSiToiDa = soSiToiDa;
+    }
+
+    public int getSoTinChi() {
+        return soTinChi;
+    }
+
+    public void setSoTinChi(int soTinChi) {
+        this.soTinChi = soTinChi;
+    }
+
+    public int getSiSoHienTai() {
+        return siSoHienTai;
+    }
+
+    public void setSiSoHienTai(int siSoHienTai) {
+        this.siSoHienTai = siSoHienTai;
     }
 }

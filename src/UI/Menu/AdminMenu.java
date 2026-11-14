@@ -88,7 +88,7 @@ public class AdminMenu {
                     manageLopHocPhan();
                     break;
                 case 8:
-                    printRegistrationMenu();
+                    manageRegistration();
                     break;
                 case 9:
                     // Nhập, sửa điểm
@@ -114,25 +114,80 @@ public class AdminMenu {
     private void manageLopHocPhan() {
         while(true){
             printLopHocPhanMenu();
-            int choice = InputHelper.readMenuChoice(0,4);
+            int choice = InputHelper.readMenuChoice(0,5);
             switch (choice){
                 case 0:
                     return;
                 case 1:
-                    findAllLopHocPhan();
+                    findLopHocPhanBySemester();
                     break;
                 case 2:
                     createLopHocPhan();
                     break;
                 case 3:
-                    updateLopHocPhan();
+                    assignLecturer();
                     break;
                 case 4:
+                    setSoSiToiDa();
+                    break;
+                case 5:
                     deleteLopHocPhan();
                     break;
             }
         }
     }
+    private void manageRegistration() {
+        while(true){
+            printRegistrationMenu();
+            int choice = InputHelper.readMenuChoice(0,2);
+            switch (choice){
+                case 0:
+                    return;
+                case 1:
+                    registerForStudent();
+                    break;
+                case 2:
+                    cancelForStudent();
+                    break;
+            }
+        }
+    }
+
+    private void registerForStudent() {
+        while(true){
+            List<LopHocPhanDTO> lopHocPhanDTOS = lopHocPhanController.findOpenForRegistration(currentUser.getRole());
+            if (Objects.isNull(lopHocPhanDTOS)){
+                System.out.println("Không có học kì nào đang mở đăng ký");
+                return;
+            }
+            printLopHocPhanTable(lopHocPhanDTOS);
+
+            String studentID = InputHelper.readRequired("Nhập ID sinh viên: ");
+            String lopHocPhanID = InputHelper.readRequired("Nhập ID lớp học phần: ");
+            PrintStatus.printStatusRegister(registerCourseController.register(studentID, lopHocPhanID, currentUser));
+
+            if(!InputHelper.confirm("Tiếp tục đăng ký thay sinh viên:")){
+                return;
+            }
+        }
+    }
+
+    private void cancelForStudent() {
+        while(true){
+            String studentID = InputHelper.readRequired("Nhập ID sinh viên: ");
+            String lopHocPhanID = InputHelper.readRequired("Nhập ID lớp học phần: ");
+            if (InputHelper.confirm("Bạn muốn hủy đăng ký lớp " + lopHocPhanID + " của sinh viên " + studentID)){
+                PrintStatus.printStatusCancel(registerCourseController.cancel(studentID, lopHocPhanID, currentUser));
+            }else{
+                System.out.println("Đã hủy thao tác");
+            }
+
+            if(!InputHelper.confirm("Tiếp tục hủy đăng ký thay sinh viên:")){
+                return;
+            }
+        }
+    }
+
     private void deleteLopHocPhan() {
         while (true) {
             String lopHocPhanID = InputHelper.readRequired("Nhập ID lớp học phần: ");
@@ -147,26 +202,47 @@ public class AdminMenu {
             }
         }
     }
-    private void updateLopHocPhan() {
+    private void assignLecturer() {
         while(true){
             String lopHocPhanID = InputHelper.readRequired("Nhập ID lớp học phần: ");
             LopHocPhanDTO lopHocPhanDTO = lopHocPhanController.findByID(lopHocPhanID, currentUser.getRole());
             if (Objects.isNull(lopHocPhanDTO)){
                 System.out.println("Không tìm thấy ID lớp học phần");
             }else{
-                lopHocPhanDTO.setSubjectName(InputHelper.readOptional("Nhập tên môn học ", lopHocPhanDTO.getSubjectName()));
-                lopHocPhanDTO.setSemesterName(InputHelper.readOptional("Nhập ngày học kì: ", lopHocPhanDTO.getSemesterName()));
+                System.out.println("Giảng viên hiện tại: " + lopHocPhanDTO.getLecturerID() + " - "
+                        + lopHocPhanDTO.getLecturerName());
                 findLecturerByName();
-                lopHocPhanDTO.setLecturerID(InputHelper.readOptional("Nhập ID giảng viên: ", lopHocPhanDTO.getLecturerID()));
-                lopHocPhanDTO.setSoSiToiDa(InputHelper.readInt("",1,150));
+                String lecturerID = InputHelper.readRequired("Nhập ID giảng viên mới: ");
 
-                if (lopHocPhanController.updateLopHocPhan(lopHocPhanDTO, currentUser.getRole())){
-                    System.out.println("Cập nhật lớp học phần thành công");
+                if (lopHocPhanController.assignLecturer(lopHocPhanID, lecturerID, currentUser.getRole())){
+                    System.out.println("Gán giảng viên thành công");
                 }else{
-                    System.out.println("Cập nhật lớp học phần thất bại");
+                    System.out.println("Gán giảng viên thất bại");
                 }
             }
-            if(!InputHelper.confirm("Tiếp tục cập nhật lớp học phần:")){
+            if(!InputHelper.confirm("Tiếp tục gán giảng viên:")){
+                return;
+            }
+        }
+    }
+
+    private void setSoSiToiDa() {
+        while(true){
+            String lopHocPhanID = InputHelper.readRequired("Nhập ID lớp học phần: ");
+            LopHocPhanDTO lopHocPhanDTO = lopHocPhanController.findByID(lopHocPhanID, currentUser.getRole());
+            if (Objects.isNull(lopHocPhanDTO)){
+                System.out.println("Không tìm thấy ID lớp học phần");
+            }else{
+                System.out.println("Sĩ số tối đa hiện tại: " + lopHocPhanDTO.getSoSiToiDa());
+                int soSiToiDa = InputHelper.readInt("Nhập sĩ số tối đa mới: ", 1, 150);
+
+                if (lopHocPhanController.setSoSiToiDa(lopHocPhanID, soSiToiDa, currentUser.getRole())){
+                    System.out.println("Đặt sĩ số tối đa thành công");
+                }else{
+                    System.out.println("Đặt sĩ số tối đa thất bại (sĩ số không được nhỏ hơn số sinh viên đã đăng ký)");
+                }
+            }
+            if(!InputHelper.confirm("Tiếp tục đặt sĩ số tối đa:")){
                 return;
             }
         }
@@ -209,14 +285,27 @@ public class AdminMenu {
                 "Khoa", "Trạng thái"}, rows);
     }
 
-    private void findAllLopHocPhan() {
-        List<String[]> rows = new ArrayList<>();
-        for (LopHocPhanDTO lopHocPhanDTO : lopHocPhanController.findAll(currentUser.getRole())) {
-            rows.add(new String[]{lopHocPhanDTO.getId() , lopHocPhanDTO.getSubjectName(),
-            lopHocPhanDTO.getSemesterName(), lopHocPhanDTO.getLecturerName(), String.valueOf(lopHocPhanDTO.getSoSiToiDa())});
+    private void findLopHocPhanBySemester() {
+        String semesterName = InputHelper.readRequired("Nhập tên học kì: ");
+        List<LopHocPhanDTO> lopHocPhanDTOS = lopHocPhanController.findBySemesterName(semesterName, currentUser.getRole());
+        if (Objects.isNull(lopHocPhanDTOS)){
+            System.out.println("Không tìm thấy học kì");
+            return;
         }
-        TablePrinter.print(new String[]{"Mã lớp học phần", "Tên môn học", "Tên học kì", "Tên giảng viên",
-                "Sĩ số tối đa"}, rows);
+
+        printLopHocPhanTable(lopHocPhanDTOS);
+    }
+
+    //Bảng lớp học phần kèm sĩ số hiện tại / sĩ số tối đa
+    private void printLopHocPhanTable(List<LopHocPhanDTO> lopHocPhanDTOS) {
+        List<String[]> rows = new ArrayList<>();
+        for (LopHocPhanDTO lopHocPhanDTO : lopHocPhanDTOS) {
+            rows.add(new String[]{lopHocPhanDTO.getId() , lopHocPhanDTO.getSubjectName(),
+            String.valueOf(lopHocPhanDTO.getSoTinChi()), lopHocPhanDTO.getSemesterName(), lopHocPhanDTO.getLecturerName(),
+            lopHocPhanDTO.getSiSoHienTai() + "/" + lopHocPhanDTO.getSoSiToiDa()});
+        }
+        TablePrinter.print(new String[]{"Mã lớp học phần", "Tên môn học", "Số tín chỉ", "Tên học kì", "Tên giảng viên",
+                "Sĩ số"}, rows);
     }
 
     private void manageSemester() {
@@ -549,11 +638,19 @@ public class AdminMenu {
     private void deleteStudent() {
         while(true){
             String studentID = InputHelper.readRequired("Nhập ID sinh viên: ");
-            if (InputHelper.confirm("Bạn muốn xóa sinh viên có ID: " + studentID)){
-                int status = studentController.deleteStudent(studentID, currentUser.getRole());
-                PrintStatus.printStatusDelete(status, "sinh viên");
+            //hiện số bản ghi đăng ký sẽ bị xóa rồi mới hỏi xác nhận
+            int registrationCount = studentController.countRegistrationsToDelete(studentID, currentUser.getRole());
+            if (registrationCount < 0){
+                System.out.println("Không tìm thấy sinh viên");
             }else{
-                System.out.println("Đã hủy xóa");
+                System.out.println("Sẽ xóa " + registrationCount
+                        + " bản ghi đăng ký chưa có điểm của học kì đang mở hoặc đang học");
+                if (InputHelper.confirm("Bạn muốn xóa sinh viên có ID: " + studentID)){
+                    int status = studentController.deleteStudent(studentID, currentUser.getRole());
+                    PrintStatus.printStatusDelete(status, "sinh viên");
+                }else{
+                    System.out.println("Đã hủy xóa");
+                }
             }
 
             if(!InputHelper.confirm("Tiếp tục xóa sinh viên:")){
