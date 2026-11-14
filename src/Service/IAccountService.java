@@ -18,7 +18,7 @@ public interface IAccountService {
 
     boolean resetPassword(String name);
 
-    boolean unlock(String name);
+    int unlock(String name);
 
     boolean deleteByName(String userName);
 

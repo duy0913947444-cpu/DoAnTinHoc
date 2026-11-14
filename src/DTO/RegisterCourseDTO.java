@@ -11,6 +11,11 @@ public class RegisterCourseDTO {
     private BigDecimal diemChuyenCan;
     private BigDecimal diemGiuaKy;
     private BigDecimal diemCuoiKy;
+    private String studentName;
+    private String subjectID;
+    private BigDecimal tongKet;
+    private BigDecimal thang4;
+    private String ketQua;
 
     public RegisterCourseDTO(String studentID, String lopHocPhanID, String subjectName, int soTinChi, String semesterName,
                              BigDecimal diemChuyenCan, BigDecimal diemGiuaKy, BigDecimal diemCuoiKy) {
@@ -89,5 +94,45 @@ public class RegisterCourseDTO {
 
     public void setDiemCuoiKy(BigDecimal diemCuoiKy) {
         this.diemCuoiKy = diemCuoiKy;
+    }
+
+    public String getStudentName() {
+        return studentName;
+    }
+
+    public void setStudentName(String studentName) {
+        this.studentName = studentName;
+    }
+
+    public String getSubjectID() {
+        return subjectID;
+    }
+
+    public void setSubjectID(String subjectID) {
+        this.subjectID = subjectID;
+    }
+
+    public BigDecimal getTongKet() {
+        return tongKet;
+    }
+
+    public void setTongKet(BigDecimal tongKet) {
+        this.tongKet = tongKet;
+    }
+
+    public BigDecimal getThang4() {
+        return thang4;
+    }
+
+    public void setThang4(BigDecimal thang4) {
+        this.thang4 = thang4;
+    }
+
+    public String getKetQua() {
+        return ketQua;
+    }
+
+    public void setKetQua(String ketQua) {
+        this.ketQua = ketQua;
     }
 }

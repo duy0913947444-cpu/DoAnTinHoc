@@ -52,6 +52,18 @@ public class LopHocPhanServiceImpl implements ILopHocPhanService {
     }
 
     //Các lớp của một học kỳ, kèm số tín chỉ và sĩ số hiện tại (số bản ghi đăng ký)
+    @Override
+    public List<LopHocPhanDTO> findByLecturerAndSemesterName(String lecturerID, String semesterName) {
+        List<LopHocPhanDTO> lopHocPhanDTOS = findBySemesterName(semesterName);
+        if (Objects.isNull(lopHocPhanDTOS)) return null;
+
+        List<LopHocPhanDTO> result = new ArrayList<>();
+        for (LopHocPhanDTO lopHocPhanDTO : lopHocPhanDTOS) {
+            if (lopHocPhanDTO.getLecturerID().equals(lecturerID)) result.add(lopHocPhanDTO);
+        }
+        return result;
+    }
+
     private List<LopHocPhanDTO> findBySemester(Semester semester) {
         List<LopHocPhanDTO> lopHocPhanDTOS = new ArrayList<>();
         for (LopHocPhan lopHocPhan: lopHocPhanRepository.findBySemesterID(semester.getId())){

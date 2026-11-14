@@ -5,6 +5,7 @@ import Enums.Role;
 import Service.ISemsterService;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 
 public class SemesterController {
     private final ISemsterService semsterService;
@@ -40,5 +41,10 @@ public class SemesterController {
     public int changeStatus(String semesterID, Role role) {
         if (!Role.ADMIN.equals(role)) return 0;
         return semsterService.changeStatus(semesterID);
+    }
+
+    public LinkedHashMap<String, Integer> findLopHocPhanMissingScore(String semesterID, Role role) {
+        if (!Role.ADMIN.equals(role)) return null;
+        return semsterService.findLopHocPhanMissingScore(semesterID);
     }
 }

@@ -16,4 +16,10 @@ public interface IStudentService {
     int deleteByID(String studentID);
 
     int countRegistrationsToDelete(String studentID);
+
+    ArrayList<StudentDTO> search(String keyword);
+
+    ArrayList<StudentDTO> findByLopSinhHoatName(String lopSinhHoatName);
+
+    ArrayList<StudentDTO> findByFacultyName(String facultyName);
 }

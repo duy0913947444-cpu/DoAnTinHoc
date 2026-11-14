@@ -9,9 +9,12 @@ import Enums.SemesterStatus;
 import UI.InputHelper;
 import UI.PrintStatus;
 import UI.TablePrinter;
+import Utils.ScoreUtil;
 import Utils.Validate;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 
@@ -91,16 +94,16 @@ public class AdminMenu {
                     manageRegistration();
                     break;
                 case 9:
-                    // Nhập, sửa điểm
+                    updateScore();
                     break;
                 case 10:
-                    // Xem bảng điểm sinh viên
+                    findTranscript();
                     break;
                 case 11:
-                    printSearchMenu();
+                    manageSearch();
                     break;
                 case 12:
-                    printManageAccountMenu();
+                    manageAccount();
                     break;
                 case 13:
                     // Đổi mật khẩu
@@ -335,6 +338,9 @@ public class AdminMenu {
         while (true) {
             String semesterID = InputHelper.readRequired("Nhập ID học kì: ");
             Semester semester = semesterController.findByID(semesterID, currentUser.getRole());
+            if (Objects.nonNull(semester) && SemesterStatus.DANG_HOC.equals(semester.getStatus())) {
+                printMissingScoreWarning(semesterID);
+            }
             if (Objects.isNull(semester)) {
                 System.out.println("Không tìm thấy học kì");
             } else if (InputHelper.confirm("Chuyển học kì " + semesterID + " từ " + semester.getStatus()
@@ -710,8 +716,12 @@ public class AdminMenu {
     }
 
     private void findAllStudent() {
+        printStudentTable(studentController.findAll(currentUser.getRole()));
+    }
+
+    private void printStudentTable(List<StudentDTO> studentDTOS) {
         List<String[]> rows = new ArrayList<>();
-        for (StudentDTO studentDTO : studentController.findAll(currentUser.getRole())) {
+        for (StudentDTO studentDTO : studentDTOS) {
             rows.add(new String[]{studentDTO.getId(), studentDTO.getFullName(), studentDTO.getDOB().format(Validate.DATE_FORMAT),
             studentDTO.getGender().toString(), studentDTO.getEmail(), studentDTO.getPhoneNumber(),
             studentDTO.getLopSinhHoatName(), studentDTO.getFacultyName(), studentDTO.getPersonStatus().toString()});
@@ -918,6 +928,19 @@ public class AdminMenu {
         System.out.println("====== Đổi mật khẩu ======");
     }
 
+    //Cảnh báo khi chuyển DANG_HOC sang DA_KET_THUC mà còn sinh viên thiếu điểm, vẫn cho kết thúc
+    private void printMissingScoreWarning(String semesterID) {
+        LinkedHashMap<String, Integer> missing = semesterController.findLopHocPhanMissingScore(semesterID,
+                currentUser.getRole());
+        if (Objects.isNull(missing) || missing.isEmpty()) return;
+
+        System.out.println("Cảnh báo: các lớp học phần còn sinh viên thiếu điểm");
+        for (String lopHocPhanID : missing.keySet()) {
+            System.out.println("- " + lopHocPhanID + ": " + missing.get(lopHocPhanID) + " sinh viên");
+        }
+        System.out.println("Vẫn có thể kết thúc học kì, môn thiếu điểm sẽ chưa có điểm tổng kết và không vào GPA");
+    }
+
     private void printSemesterMenu() {
         System.out.println("====== QUẢN LÝ HỌC KỲ ======");
         System.out.println("1. Xem danh sách");
@@ -959,5 +982,225 @@ public class AdminMenu {
         System.out.println("2. Mở khóa tài khoản");
         System.out.println("3. Đặt lại mật khẩu");
         System.out.println("0. Quay lại");
+    }
+
+    //Nhập, sửa 3 cột điểm cho sinh viên trong một lớp học phần
+    private void updateScore() {
+        String lopHocPhanID = InputHelper.readRequired("Nhập ID lớp học phần: ");
+        //Kiểm tra quyền và trạng thái học kỳ trước khi nhập điểm từng sinh viên
+        int checkStatus = registerCourseController.checkUpdateScore(lopHocPhanID, currentUser);
+        if (checkStatus == 1){
+            System.out.println("Không tìm thấy lớp học phần");
+            return;
+        }
+        if (checkStatus != 6){
+            PrintStatus.printStatusUpdateScore(checkStatus);
+            return;
+        }
+        while (true) {
+            List<RegisterCourseDTO> registerCourseDTOS = registerCourseController.findByLopHocPhanID(lopHocPhanID,
+                    currentUser);
+            if (Objects.isNull(registerCourseDTOS)){
+                System.out.println("Không tìm thấy lớp học phần");
+                return;
+            }
+            printClassScoreTable(registerCourseDTOS);
+
+            String studentID = InputHelper.readRequired("Nhập ID sinh viên: ");
+            RegisterCourseDTO current = null;
+            for (RegisterCourseDTO registerCourseDTO : registerCourseDTOS) {
+                if (registerCourseDTO.getStudentID().equals(studentID)) current = registerCourseDTO;
+            }
+
+            if (Objects.isNull(current)){
+                System.out.println("Sinh viên không có trong lớp học phần này");
+            }else{
+                System.out.println("Enter để giữ điểm cũ, nhập - để xóa về chưa nhập");
+                BigDecimal diemChuyenCan = InputHelper.readScoreOrKeep("Chuyên cần", current.getDiemChuyenCan());
+                BigDecimal diemGiuaKy = InputHelper.readScoreOrKeep("Giữa kỳ", current.getDiemGiuaKy());
+                BigDecimal diemCuoiKy = InputHelper.readScoreOrKeep("Cuối kỳ", current.getDiemCuoiKy());
+                PrintStatus.printStatusUpdateScore(registerCourseController.updateScore(studentID, lopHocPhanID,
+                        diemChuyenCan, diemGiuaKy, diemCuoiKy, currentUser));
+            }
+
+            if (!InputHelper.confirm("Tiếp tục nhập điểm lớp " + lopHocPhanID + ":")){
+                return;
+            }
+        }
+    }
+
+    //Bảng sinh viên của lớp học phần kèm điểm
+    private void printClassScoreTable(List<RegisterCourseDTO> registerCourseDTOS) {
+        List<String[]> rows = new ArrayList<>();
+        for (RegisterCourseDTO registerCourseDTO : registerCourseDTOS) {
+            rows.add(new String[]{registerCourseDTO.getStudentID(), registerCourseDTO.getStudentName(),
+                    scoreToText(registerCourseDTO.getDiemChuyenCan()), scoreToText(registerCourseDTO.getDiemGiuaKy()),
+                    scoreToText(registerCourseDTO.getDiemCuoiKy()), scoreToText(registerCourseDTO.getTongKet()),
+                    scoreToText(registerCourseDTO.getThang4()), registerCourseDTO.getKetQua()});
+        }
+        TablePrinter.print(new String[]{"Mã sinh viên", "Họ tên", "Chuyên cần", "Giữa kỳ", "Cuối kỳ", "Tổng kết",
+                "Thang 4", "Kết quả"}, rows);
+    }
+
+    private void findTranscript() {
+        String studentID = InputHelper.readRequired("Nhập ID sinh viên: ");
+        String semesterName = InputHelper.readRequired("Nhập tên học kì: ");
+        TranscriptDTO transcriptDTO = registerCourseController.findTranscript(studentID, semesterName, currentUser);
+        if (Objects.isNull(transcriptDTO)){
+            System.out.println("Không tìm thấy sinh viên hoặc học kì");
+            return;
+        }
+        printTranscript(transcriptDTO);
+    }
+
+    //Bảng điểm theo học kỳ, cuối bảng là tín chỉ, GPA và xếp loại
+    private void printTranscript(TranscriptDTO transcriptDTO) {
+        System.out.println("Bảng điểm của " + transcriptDTO.getStudentID() + " - " + transcriptDTO.getStudentName()
+                + " - Học kì " + transcriptDTO.getSemesterName());
+        List<String[]> rows = new ArrayList<>();
+        for (RegisterCourseDTO registerCourseDTO : transcriptDTO.getRows()) {
+            rows.add(new String[]{registerCourseDTO.getSubjectID(), registerCourseDTO.getSubjectName(),
+                    String.valueOf(registerCourseDTO.getSoTinChi()), registerCourseDTO.getLopHocPhanID(),
+                    scoreToText(registerCourseDTO.getDiemChuyenCan()), scoreToText(registerCourseDTO.getDiemGiuaKy()),
+                    scoreToText(registerCourseDTO.getDiemCuoiKy()), scoreToText(registerCourseDTO.getTongKet()),
+                    scoreToText(registerCourseDTO.getThang4()), registerCourseDTO.getKetQua()});
+        }
+        TablePrinter.print(new String[]{"Mã môn", "Tên môn", "Số tín chỉ", "Mã lớp học phần", "Chuyên cần",
+                "Giữa kỳ", "Cuối kỳ", "Tổng kết (10)", "Thang 4", "Kết quả"}, rows);
+
+        System.out.println("Tổng tín chỉ đăng ký trong kì: " + transcriptDTO.getTongTinChiDangKy());
+        System.out.println("GPA học kì: " + gpaToText(transcriptDTO.getGpaHocKy())
+                + " - Xếp loại: " + ScoreUtil.xepLoai(transcriptDTO.getGpaHocKy()));
+        System.out.println("GPA tích lũy: " + gpaToText(transcriptDTO.getGpaTichLuy())
+                + " - Xếp loại: " + ScoreUtil.xepLoai(transcriptDTO.getGpaTichLuy()));
+        System.out.println("Tổng tín chỉ tích lũy: " + transcriptDTO.getTinChiTichLuy());
+    }
+
+    private String gpaToText(BigDecimal gpa) {
+        if (Objects.isNull(gpa)) return "Chưa có";
+        return gpa.toPlainString();
+    }
+
+    //Ô điểm chưa nhập để trống
+    private String scoreToText(BigDecimal score) {
+        if (Objects.isNull(score)) return "";
+        return score.toPlainString();
+    }
+
+    private void manageSearch() {
+        while(true){
+            printSearchMenu();
+            int choice = InputHelper.readMenuChoice(0,4);
+            switch (choice){
+                case 0:
+                    return;
+                case 1:
+                    searchStudent();
+                    break;
+                case 2:
+                    findStudentByLopSinhHoat();
+                    break;
+                case 3:
+                    findStudentByFaculty();
+                    break;
+                case 4:
+                    findLopHocPhanBySemester();
+                    break;
+            }
+        }
+    }
+
+    //Tìm theo mã hoặc một phần họ tên, không phân biệt hoa thường
+    private void searchStudent() {
+        String keyword = InputHelper.readRequired("Nhập mã hoặc một phần họ tên: ");
+        List<StudentDTO> studentDTOS = studentController.search(keyword, currentUser.getRole());
+        if (Objects.isNull(studentDTOS) || studentDTOS.isEmpty()){
+            System.out.println("Không tìm thấy sinh viên nào");
+            return;
+        }
+        printStudentTable(studentDTOS);
+    }
+
+    private void findStudentByLopSinhHoat() {
+        String lopSinhHoatName = InputHelper.readRequired("Nhập tên lớp sinh hoạt: ");
+        List<StudentDTO> studentDTOS = studentController.findByLopSinhHoatName(lopSinhHoatName,
+                currentUser.getRole());
+        if (Objects.isNull(studentDTOS)){
+            System.out.println("Không tìm thấy lớp sinh hoạt");
+            return;
+        }
+        printStudentTable(studentDTOS);
+    }
+
+    private void findStudentByFaculty() {
+        String facultyName = InputHelper.readRequired("Nhập tên khoa: ");
+        List<StudentDTO> studentDTOS = studentController.findByFacultyName(facultyName, currentUser.getRole());
+        if (Objects.isNull(studentDTOS)){
+            System.out.println("Không tìm thấy khoa");
+            return;
+        }
+        printStudentTable(studentDTOS);
+    }
+
+    // ================= F. Admin 12: quản lý tài khoản =================
+    private void manageAccount() {
+        while(true){
+            printManageAccountMenu();
+            int choice = InputHelper.readMenuChoice(0,3);
+            switch (choice){
+                case 0:
+                    return;
+                case 1:
+                    findAllAccount();
+                    break;
+                case 2:
+                    unlockAccount();
+                    break;
+                case 3:
+                    resetPassword();
+                    break;
+            }
+        }
+    }
+
+    private void findAllAccount() {
+        List<String[]> rows = new ArrayList<>();
+        for (AccountDTO accountDTO : accountController.findAll(currentUser.getRole())) {
+            rows.add(new String[]{accountDTO.getName(), accountDTO.getRole().toString(),
+                    accountDTO.getStatus().toString(), String.valueOf(accountDTO.getFailedLoginAttempts())});
+        }
+        TablePrinter.print(new String[]{"Tên đăng nhập", "Vai trò", "Trạng thái", "Số lần sai"}, rows);
+    }
+
+    private void unlockAccount() {
+        while (true) {
+            String userName = InputHelper.readRequired("Nhập tên đăng nhập: ");
+            if (InputHelper.confirm("Mở khóa tài khoản " + userName)) {
+                PrintStatus.printStatusUnlock(accountController.unlock(userName, currentUser.getRole()));
+            } else {
+                System.out.println("Đã hủy thao tác");
+            }
+            if (!InputHelper.confirm("Tiếp tục mở khóa:")) {
+                return;
+            }
+        }
+    }
+
+    private void resetPassword() {
+        while (true) {
+            String userName = InputHelper.readRequired("Nhập tên đăng nhập: ");
+            if (InputHelper.confirm("Đặt lại mật khẩu của " + userName + " về mặc định (trùng tên đăng nhập)")) {
+                if (accountController.resetPassword(userName, currentUser.getRole())) {
+                    System.out.println("Đặt lại mật khẩu thành công");
+                } else {
+                    System.out.println("Không tìm thấy tài khoản");
+                }
+            } else {
+                System.out.println("Đã hủy thao tác");
+            }
+            if (!InputHelper.confirm("Tiếp tục đặt lại mật khẩu:")) {
+                return;
+            }
+        }
     }
 }

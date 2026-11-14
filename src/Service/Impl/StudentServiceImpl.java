@@ -207,6 +207,45 @@ public class StudentServiceImpl implements IStudentService {
         return result;
     }
 
+    //Mã trùng hoặc họ tên chứa từ khóa, không phân biệt hoa thường
+    @Override
+    public ArrayList<StudentDTO> search(String keyword) {
+        ArrayList<StudentDTO> result = new ArrayList<>();
+        if (Validate.isNullOrEmpty(keyword)) return result;
+        String lowerKeyword = keyword.toLowerCase();
+        for (StudentDTO studentDTO: findAll()){
+            if (studentDTO.getId().equalsIgnoreCase(keyword)
+                    || studentDTO.getFullName().toLowerCase().contains(lowerKeyword)){
+                result.add(studentDTO);
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public ArrayList<StudentDTO> findByLopSinhHoatName(String lopSinhHoatName) {
+        LopSinhHoat lopSinhHoat = lopSinhHoatRepository.findLopSinhHoatByName(lopSinhHoatName);
+        if (Objects.isNull(lopSinhHoat)) return null;
+
+        ArrayList<StudentDTO> result = new ArrayList<>();
+        for (StudentDTO studentDTO: findAll()){
+            if (lopSinhHoat.getName().equals(studentDTO.getLopSinhHoatName())) result.add(studentDTO);
+        }
+        return result;
+    }
+
+    @Override
+    public ArrayList<StudentDTO> findByFacultyName(String facultyName) {
+        Faculty faculty = facultyRepository.findByName(facultyName);
+        if (Objects.isNull(faculty)) return null;
+
+        ArrayList<StudentDTO> result = new ArrayList<>();
+        for (StudentDTO studentDTO: findAll()){
+            if (faculty.getName().equals(studentDTO.getFacultyName())) result.add(studentDTO);
+        }
+        return result;
+    }
+
     private void createAccount(Student student){
         String salt = GeneratePasswordUtil.generateSalt();
         Account account = new Account(student.getId(),

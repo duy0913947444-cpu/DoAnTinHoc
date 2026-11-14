@@ -98,4 +98,51 @@ public class PrintStatus {
                 System.out.println("Hủy đăng ký thất bại");
         }
     }
+
+    public static void printStatusUpdateScore(int updateStatus){
+        switch (updateStatus) {
+            case 0:
+                System.out.println("Bạn không có quyền");
+                break;
+            case 1:
+                System.out.println("Không tìm thấy bản ghi đăng ký");
+                break;
+            case 2:
+                System.out.println("Bạn không dạy lớp học phần này");
+                break;
+            case 3:
+                System.out.println("Học kì không ở trạng thái cho phép nhập điểm");
+                break;
+            case 4:
+                System.out.println("Sinh viên đã bị xóa");
+                break;
+            case 5:
+                System.out.println("Điểm phải từ 0 đến 10");
+                break;
+            case 6:
+                System.out.println("Lưu điểm thành công");
+                break;
+            default:
+                System.out.println("Lưu điểm thất bại");
+        }
+    }
+
+    public static void printStatusUnlock(int unlockStatus){
+        switch (unlockStatus) {
+            case 0:
+                System.out.println("Bạn không có quyền");
+                break;
+            case 1:
+                System.out.println("Không tìm thấy tài khoản");
+                break;
+            case 2:
+                System.out.println("Sinh viên, giảng viên đã bị xóa, không mở khóa được");
+                break;
+            case 3:
+                System.out.println("Mở khóa thành công");
+                break;
+            default:
+                System.out.println("Mở khóa thất bại");
+        }
+    }
 }

@@ -1,10 +1,16 @@
 package Service.Impl;
 
 import Entity.Faculty;
+import Entity.LopHocPhan;
+import Entity.RegisterCourse;
+import Entity.Student;
 import Entity.Semester;
+import Enums.PersonStatus;
 import Enums.SemesterStatus;
 import Repository.ILopHocPhanRepository;
+import Repository.IRegisterCourseRepository;
 import Repository.ISemesterRepository;
+import Repository.IStudentRepository;
 import Service.ISemsterService;
 import Utils.Validate;
 
@@ -15,10 +21,16 @@ import java.util.Objects;
 public class SemesterServiceImpl implements ISemsterService {
     private final ISemesterRepository semesterRepository;
     private final ILopHocPhanRepository lopHocPhanRepository;
+    private final IRegisterCourseRepository registerCourseRepository;
+    private final IStudentRepository studentRepository;
 
-    public SemesterServiceImpl(ISemesterRepository semesterRepository, ILopHocPhanRepository lopHocPhanRepository) {
+    public SemesterServiceImpl(ISemesterRepository semesterRepository, ILopHocPhanRepository lopHocPhanRepository,
+                               IRegisterCourseRepository registerCourseRepository,
+                               IStudentRepository studentRepository) {
         this.semesterRepository = semesterRepository;
         this.lopHocPhanRepository = lopHocPhanRepository;
+        this.registerCourseRepository = registerCourseRepository;
+        this.studentRepository = studentRepository;
     }
 
     @Override
@@ -129,4 +141,20 @@ public class SemesterServiceImpl implements ISemsterService {
         }
     }
 
+    //Mã lớp học phần -> số sinh viên còn thiếu ít nhất một cột điểm (không tính sinh viên đã xóa mềm)
+    @Override
+    public LinkedHashMap<String, Integer> findLopHocPhanMissingScore(String semesterID) {
+        LinkedHashMap<String, Integer> result = new LinkedHashMap<>();
+        for (LopHocPhan lopHocPhan: lopHocPhanRepository.findBySemesterID(semesterID)){
+            int soThieu = 0;
+            for (RegisterCourse registerCourse: registerCourseRepository.findByLopHocPhanID(lopHocPhan.getId())){
+                Student student = studentRepository.findByID(registerCourse.getStudentID());
+                if (Objects.isNull(student) || PersonStatus.DA_XOA.equals(student.getPersonStatus())) continue;
+                if (Objects.isNull(registerCourse.getDiemChuyenCan()) || Objects.isNull(registerCourse.getDiemGiuaKy())
+                        || Objects.isNull(registerCourse.getDiemCuoiKy())) soThieu++;
+            }
+            if (soThieu > 0) result.put(lopHocPhan.getId(), soThieu);
+        }
+        return result;
+    }
 }

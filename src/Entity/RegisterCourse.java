@@ -33,7 +33,7 @@ public class RegisterCourse {
     }
 
     public void setStudentID(String studentID) {
-        studentID = studentID;
+        this.studentID = studentID;
     }
 
     public String getLopHocPhanID() {

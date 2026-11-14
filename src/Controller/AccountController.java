@@ -3,6 +3,7 @@ package Controller;
 import DTO.AccountDTO;
 import DTO.CurrentUser;
 import Entity.Account;
+import Enums.Role;
 import Service.IAccountService;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,8 +15,19 @@ public class AccountController {
         this.accountServiceImpl = accountServiceImpl;
     }
 
-    public ArrayList<AccountDTO> findAll(){
+    public ArrayList<AccountDTO> findAll(Role role){
+        if (!Role.ADMIN.equals(role)) return null;
         return accountServiceImpl.findAll();
+    }
+
+    public int unlock(String name, Role role) {
+        if (!Role.ADMIN.equals(role)) return 0;
+        return accountServiceImpl.unlock(name);
+    }
+
+    public boolean resetPassword(String name, Role role) {
+        if (!Role.ADMIN.equals(role)) return false;
+        return accountServiceImpl.resetPassword(name);
     }
 
     public AccountDTO findByName(String name){

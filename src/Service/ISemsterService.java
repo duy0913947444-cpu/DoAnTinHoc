@@ -3,6 +3,7 @@ package Service;
 import Entity.Semester;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 
 public interface ISemsterService {
     ArrayList<Semester> findAll();
@@ -16,4 +17,6 @@ public interface ISemsterService {
     boolean updateSemester(Semester semester);
 
     int changeStatus(String semesterID);
+
+    LinkedHashMap<String, Integer> findLopHocPhanMissingScore(String semesterID);
 }

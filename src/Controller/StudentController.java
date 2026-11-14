@@ -44,4 +44,19 @@ public class StudentController {
         if (!Role.ADMIN.equals(role)) return -1;
         return studentService.countRegistrationsToDelete(studentID);
     }
+
+    public ArrayList<StudentDTO> search(String keyword, Role role) {
+        if (!Role.ADMIN.equals(role)) return null;
+        return studentService.search(keyword);
+    }
+
+    public ArrayList<StudentDTO> findByLopSinhHoatName(String lopSinhHoatName, Role role) {
+        if (!Role.ADMIN.equals(role)) return null;
+        return studentService.findByLopSinhHoatName(lopSinhHoatName);
+    }
+
+    public ArrayList<StudentDTO> findByFacultyName(String facultyName, Role role) {
+        if (!Role.ADMIN.equals(role)) return null;
+        return studentService.findByFacultyName(facultyName);
+    }
 }

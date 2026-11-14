@@ -10,6 +10,8 @@ public interface ILopHocPhanService {
 
     List<LopHocPhanDTO> findOpenForRegistration();
 
+    List<LopHocPhanDTO> findByLecturerAndSemesterName(String lecturerID, String semesterName);
+
     boolean assignLecturer(String lopHocPhanID, String lecturerID);
 
     boolean setSoSiToiDa(String lopHocPhanID, int soSiToiDa);

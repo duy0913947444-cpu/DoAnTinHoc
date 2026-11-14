@@ -1,5 +1,6 @@
 package Controller;
 
+import DTO.CurrentUser;
 import DTO.LopHocPhanDTO;
 import Entity.LopHocPhan;
 import Enums.Role;
@@ -25,6 +26,12 @@ public class LopHocPhanController {
     public List<LopHocPhanDTO> findBySemesterName(String semesterName, Role role) {
         if (!Role.ADMIN.equals(role)) return null;
         return lopHocPhanService.findBySemesterName(semesterName);
+    }
+
+    //Giảng viên chỉ xem lớp mình dạy
+    public List<LopHocPhanDTO> findTeachingBySemesterName(String semesterName, CurrentUser currentUser) {
+        if (!Role.GIANG_VIEN.equals(currentUser.getRole())) return null;
+        return lopHocPhanService.findByLecturerAndSemesterName(currentUser.getUserName(), semesterName);
     }
 
     public boolean assignLecturer(String lopHocPhanID, String lecturerID, Role role) {
