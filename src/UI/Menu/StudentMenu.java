@@ -10,6 +10,7 @@ import DTO.TranscriptDTO;
 import UI.InputHelper;
 import UI.PrintStatus;
 import UI.TablePrinter;
+import Utils.CsvWriteException;
 import Utils.ScoreUtil;
 
 import java.math.BigDecimal;
@@ -42,7 +43,19 @@ public class StudentMenu {
         System.out.println("0. Đăng xuất");
     }
 
+    //Ghi file thất bại thì báo lỗi và quay lại menu chính thay vì báo thành công
     public void menu() {
+        while (true) {
+            try {
+                runMenu();
+                return;
+            } catch (CsvWriteException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    private void runMenu() {
         while (true) {
             printMenu();
             int choice = InputHelper.readMenuChoice(0, 6);
@@ -84,9 +97,11 @@ public class StudentMenu {
         List<String[]> rows = new ArrayList<>();
         for (LopHocPhanDTO lopHocPhanDTO : lopHocPhanDTOS) {
             rows.add(new String[]{lopHocPhanDTO.getId() , lopHocPhanDTO.getSubjectName(),
-                    String.valueOf(lopHocPhanDTO.getSoTinChi()), lopHocPhanDTO.getSemesterName(), lopHocPhanDTO.getLecturerName(),
+                    String.valueOf(lopHocPhanDTO.getSoTinChi()), lopHocPhanDTO.getSemesterName(),
+                    lopHocPhanDTO.getLecturerName(),
                     lopHocPhanDTO.getSiSoHienTai() + "/" + lopHocPhanDTO.getSoSiToiDa()});
         }
+
         TablePrinter.print(new String[]{"Mã lớp học phần", "Tên môn học", "Số tín chỉ", "Tên học kì", "Tên giảng viên",
                 "Sĩ số"}, rows);
         return true;

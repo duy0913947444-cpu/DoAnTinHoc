@@ -27,9 +27,9 @@ public class Main {
             lopSinhHoatRepository, accountRepository, facultyRepository, registerCourseRepository,
             lopHocPhanRepository, semesterRepository);
     private static final ILecturerService lecturerService = new LecturerServiceImpl(lecturerRepository,
-            facultyRepository,accountRepository);
+            facultyRepository, accountRepository, lopHocPhanRepository, semesterRepository);
     private static final ISubjectService subjectService = new SubjectServiceImpl(subjectRepository,
-            facultyRepository);
+            facultyRepository, lopHocPhanRepository);
     private static final ISemsterService semesterService = new SemesterServiceImpl(semesterRepository,
             lopHocPhanRepository, registerCourseRepository, studentRepository);
     private static final ILopHocPhanService lopHocPhanService = new LopHocPhanServiceImpl(lopHocPhanRepository,

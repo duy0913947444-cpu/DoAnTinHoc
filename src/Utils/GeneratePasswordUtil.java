@@ -8,12 +8,14 @@ import java.util.Base64;
 import java.util.HexFormat;
 
 public class GeneratePasswordUtil {
+
     public static String generateSalt(){
         SecureRandom sr = new SecureRandom();
         byte[] salt = new byte[16];
         sr.nextBytes(salt);
         return Base64.getEncoder().encodeToString(salt);
     }
+
     public static String hashPassword(String password, String salt){
         //Bo bam 256
         MessageDigest digest = null;

@@ -13,5 +13,4 @@ public interface IAccountRepository{
 
     Account findByName(String name);
 
-    boolean deleteByName(String userName);
 }

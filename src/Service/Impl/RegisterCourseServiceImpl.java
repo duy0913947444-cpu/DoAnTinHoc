@@ -53,7 +53,7 @@ public class RegisterCourseServiceImpl implements IRegisterCourseService {
         Semester semester = semesterRepository.findByID(lopHocPhan.getSemesterID());
         if (Objects.isNull(semester) || !SemesterStatus.MO_DANG_KY.equals(semester.getStatus())) return 3;
 
-        //Chưa đăng ký lớp này
+        //Đăng ký roi
         if (Objects.nonNull(registerCourseRepository.findByID(studentID, lopHocPhanID))) return 5;
 
         //Lớp còn chỗ
@@ -94,7 +94,8 @@ public class RegisterCourseServiceImpl implements IRegisterCourseService {
         if (Objects.isNull(lopHocPhan)) return 1;
 
         Semester semester = semesterRepository.findByID(lopHocPhan.getSemesterID());
-        if (Objects.isNull(semester) || !SemesterStatus.MO_DANG_KY.equals(semester.getStatus())) return 2;
+        if (Objects.isNull(semester) || !SemesterStatus.MO_DANG_KY.equals(semester.getStatus()))
+            return 2;
 
         if (!registerCourse.hasNoScore()) return 3;
 

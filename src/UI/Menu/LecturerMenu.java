@@ -10,6 +10,7 @@ import DTO.RegisterCourseDTO;
 import UI.InputHelper;
 import UI.PrintStatus;
 import UI.TablePrinter;
+import Utils.CsvWriteException;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -39,7 +40,19 @@ public class LecturerMenu {
         System.out.println("0. Đăng xuất");
     }
 
+    //Ghi file thất bại thì báo lỗi và quay lại menu chính thay vì báo thành công
     public void menu() {
+        while (true) {
+            try {
+                runMenu();
+                return;
+            } catch (CsvWriteException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    private void runMenu() {
         while (true) {
             printMenu();
             int choice = InputHelper.readMenuChoice(0, 5);

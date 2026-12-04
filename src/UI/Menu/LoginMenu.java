@@ -1,9 +1,12 @@
 package UI.Menu;
 
 import Controller.*;
+import DTO.AccountDTO;
 import DTO.CurrentUser;
 import Enums.Role;
+import Enums.Status;
 import UI.InputHelper;
+import Utils.CsvWriteException;
 
 import java.util.Objects;
 
@@ -37,7 +40,23 @@ public class LoginMenu {
     private CurrentUser login(){
         String userName = InputHelper.readRequired("User name: ");
         String passWd = InputHelper.readRequired("Password: ");
-        return accountController.login(userName, passWd);
+
+        AccountDTO before = accountController.findByName(userName);
+        boolean wasLocked = Objects.nonNull(before) && Status.BI_KHOA.equals(before.getStatus());
+
+        CurrentUser currentUser = accountController.login(userName, passWd);
+        if (Objects.nonNull(currentUser)) return currentUser;
+
+        //Không tiết lộ sai tên hay sai mật khẩu; chỉ báo riêng khi tài khoản bị khóa
+        AccountDTO after = accountController.findByName(userName);
+        if (wasLocked) {
+            System.out.println("Tài khoản đã bị khóa, liên hệ admin để mở khóa.");
+        } else if (Objects.nonNull(after) && Status.BI_KHOA.equals(after.getStatus())) {
+            System.out.println("Sai mật khẩu 5 lần liên tiếp, tài khoản đã bị khóa.");
+        } else {
+            System.out.println("Sai tên đăng nhập hoặc mật khẩu.");
+        }
+        return null;
     }
 
     public void manageMenu() {
@@ -49,11 +68,14 @@ public class LoginMenu {
                 return;
             }
 
-            CurrentUser currentUser = login();
-            if (Objects.isNull(currentUser)) {
-                System.out.println("Sai tên đăng nhập, mật khẩu hoặc tài khoản đã bị khóa.");
+            CurrentUser currentUser;
+            try {
+                currentUser = login();
+            } catch (CsvWriteException e) {
+                System.out.println(e.getMessage());
                 continue;
             }
+            if (Objects.isNull(currentUser)) continue;
             openMenu(currentUser);
         }
     }

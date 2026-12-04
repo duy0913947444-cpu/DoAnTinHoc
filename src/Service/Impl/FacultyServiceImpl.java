@@ -74,6 +74,9 @@ public class FacultyServiceImpl implements IFacultyService {
         if (Objects.isNull(facultyDB)) return false;
         if (Validate.isNullOrEmpty(faculty.getName()) || Validate.hasComma(faculty.getName()))
             return false;
+        //Tên khoa không trùng với khoa khác
+        Faculty sameName = facultyRepository.findByName(faculty.getName());
+        if (Objects.nonNull(sameName) && !sameName.getId().equals(faculty.getId())) return false;
 
         facultyDB.setName(faculty.getName());
         facultyRepository.save(facultyDB);

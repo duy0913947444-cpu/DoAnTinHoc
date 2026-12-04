@@ -137,12 +137,6 @@ public class AccountServiceImpl implements IAccountService {
         return 3;
     }
 
-
-    @Override
-    public boolean deleteByName(String userName) {
-        return false;
-    }
-
     @Override
     public CurrentUser login(String userName, String password) {
         if (Validate.isNullOrEmpty(userName) || Validate.isNullOrEmpty(password)) return null;

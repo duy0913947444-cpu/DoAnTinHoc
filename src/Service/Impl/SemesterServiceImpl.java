@@ -62,6 +62,7 @@ public class SemesterServiceImpl implements ISemsterService {
         if (Objects.isNull(semester)) return false;
         if (Validate.isNullOrEmpty(semester.getId()) || Validate.hasComma(semester.getId()))
             return false;
+        if (!Validate.isSemesterID(semester.getId())) return false;
 
         if (Objects.nonNull(semesterRepository.findByID(semester.getId()))) return false;
 
@@ -95,6 +96,9 @@ public class SemesterServiceImpl implements ISemsterService {
 
         if (Validate.isNullOrEmpty(semester.getName()) || Validate.hasComma(semester.getName()))
             return false;
+        //Tên học kỳ không trùng với học kỳ khác
+        Semester sameName = semesterRepository.findByName(semester.getName());
+        if (Objects.nonNull(sameName) && !sameName.getId().equals(semesterDB.getId())) return false;
 
         if (Objects.isNull(semester.getDateStart()) || Objects.isNull(semester.getDateFinish())
                 || !semester.getDateFinish().isAfter(semester.getDateStart()))

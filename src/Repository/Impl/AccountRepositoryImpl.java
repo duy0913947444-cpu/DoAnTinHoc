@@ -8,7 +8,6 @@ import Utils.CsvTemplate;
 import Utils.Header;
 import Utils.Path;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
 public class AccountRepositoryImpl extends CsvTemplate<Account> implements IAccountRepository {
@@ -64,19 +63,5 @@ public class AccountRepositoryImpl extends CsvTemplate<Account> implements IAcco
     public Account findByName(String name) {
         return this.accounts.get(name);
     }
-
-    //I'll do it later
-    @Override
-    public boolean deleteByName(String userName) {
-//        for (int i = 0; i < this.accounts.size(); i++){
-//            if(userName.equalsIgnoreCase(this.accounts.get(i).getName())){
-//                this.accounts.remove(i);
-//                writeAll(this.accounts);
-//                return true;
-//            }
-//        }
-        return false;
-    }
-
 
 }

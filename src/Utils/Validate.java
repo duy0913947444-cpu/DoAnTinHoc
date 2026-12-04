@@ -60,6 +60,11 @@ public class Validate {
         }
     }
 
+    //Mã học kỳ dạng năm-kỳ: 4 chữ số năm, kỳ 1, 2 (chính) hoặc 3 (hè), ví dụ 2026-1
+    public static boolean isSemesterID(String s) {
+        return Objects.nonNull(s) && s.matches("\\d{4}-[123]");
+    }
+
     // validate Score
     public static BigDecimal parseScore(String s) {
         if (!s.matches("\\d+(\\.\\d+)?")) {

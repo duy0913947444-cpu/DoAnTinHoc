@@ -166,8 +166,6 @@ public class StudentServiceImpl implements IStudentService {
         Account account = accountRepository.findByName(studentID);
         if (Objects.isNull(account)) return 4;
 
-
-        //để nếu lỗi giữa chừng thì sinh viên vẫn chưa bị xóa và admin xóa lại được
         for (RegisterCourse registerCourse: findRegistrationsToDelete(studentID)){
             registerCourseRepository.deleteRegisterCourse(registerCourse.getStudentID(),
                     registerCourse.getLopHocPhanID());

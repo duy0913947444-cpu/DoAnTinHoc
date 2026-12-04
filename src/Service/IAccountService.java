@@ -20,7 +20,5 @@ public interface IAccountService {
 
     int unlock(String name);
 
-    boolean deleteByName(String userName);
-
     CurrentUser login(String userName, String password);
 }

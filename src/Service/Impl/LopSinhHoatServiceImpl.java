@@ -76,6 +76,10 @@ public class LopSinhHoatServiceImpl implements ILopSinhHoatService {
 
         if (Validate.isNullOrEmpty(lopSinhHoatDTO.getName()) || Validate.hasComma(lopSinhHoatDTO.getName()))
             return false;
+        //Tên lớp sinh hoạt không trùng với lớp khác
+        LopSinhHoat sameName = lopSinhHoatRepository.findLopSinhHoatByName(lopSinhHoatDTO.getName());
+        if (Objects.nonNull(sameName) && !sameName.getId().equals(lopSinhHoat.getId())) return false;
+
         lopSinhHoat.setName(lopSinhHoatDTO.getName());
         lopSinhHoat.setFacultyID(faculty.getId());
 

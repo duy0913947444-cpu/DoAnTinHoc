@@ -4,12 +4,17 @@ import DTO.LecturerDTO;
 import Entity.Account;
 import Entity.Faculty;
 import Entity.Lecturer;
+import Entity.LopHocPhan;
+import Entity.Semester;
 import Enums.PersonStatus;
 import Enums.Role;
+import Enums.SemesterStatus;
 import Enums.Status;
 import Repository.IAccountRepository;
 import Repository.IFacultyRepository;
 import Repository.ILecturerRepository;
+import Repository.ILopHocPhanRepository;
+import Repository.ISemesterRepository;
 import Service.ILecturerService;
 import Utils.GeneratePasswordUtil;
 import Utils.Validate;
@@ -23,12 +28,17 @@ public class LecturerServiceImpl implements ILecturerService {
     private final ILecturerRepository lecturerRepository;
     private final IFacultyRepository facultyRepository;
     private final IAccountRepository accountRepository;
+    private final ILopHocPhanRepository lopHocPhanRepository;
+    private final ISemesterRepository semesterRepository;
 
     public LecturerServiceImpl(ILecturerRepository lecturerRepository, IFacultyRepository facultyRepository,
-                               IAccountRepository accountRepository) {
+                               IAccountRepository accountRepository, ILopHocPhanRepository lopHocPhanRepository,
+                               ISemesterRepository semesterRepository) {
         this.lecturerRepository = lecturerRepository;
         this.facultyRepository = facultyRepository;
         this.accountRepository = accountRepository;
+        this.lopHocPhanRepository = lopHocPhanRepository;
+        this.semesterRepository = semesterRepository;
     }
     @Override
     public ArrayList<LecturerDTO> findAll() {
@@ -149,6 +159,13 @@ public class LecturerServiceImpl implements ILecturerService {
         if (Objects.isNull(lecturer)) return 1;
 
         if (PersonStatus.DA_XOA.equals(lecturer.getStatus())) return 4;
+
+        //Chặn xóa nếu còn dạy lớp học phần chưa kết thúc, phải gán giảng viên khác trước
+        for (LopHocPhan lopHocPhan: lopHocPhanRepository.findAll()){
+            if (!lecturerID.equals(lopHocPhan.getLecturerID())) continue;
+            Semester semester = semesterRepository.findByID(lopHocPhan.getSemesterID());
+            if (Objects.nonNull(semester) && !SemesterStatus.DA_KET_THUC.equals(semester.getStatus())) return 2;
+        }
 
         Account account = accountRepository.findByName(lecturerID);
         if (Objects.nonNull(account)) {

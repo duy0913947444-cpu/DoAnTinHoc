@@ -9,6 +9,7 @@ import Enums.SemesterStatus;
 import UI.InputHelper;
 import UI.PrintStatus;
 import UI.TablePrinter;
+import Utils.CsvWriteException;
 import Utils.ScoreUtil;
 import Utils.Validate;
 
@@ -62,7 +63,19 @@ public class AdminMenu {
         System.out.println("13. Đổi mật khẩu");
         System.out.println("0. Đăng xuất");
     }
+
     public void menu(){
+        while (true) {
+            try {
+                runMenu();
+                return;
+            } catch (CsvWriteException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    private void runMenu(){
         while(true){
             printMainMenu();
             int choice = InputHelper.readMenuChoice(0,13);
@@ -117,7 +130,7 @@ public class AdminMenu {
     private void manageLopHocPhan() {
         while(true){
             printLopHocPhanMenu();
-            int choice = InputHelper.readMenuChoice(0,5);
+            int choice = InputHelper.readMenuChoice(0,6);
             switch (choice){
                 case 0:
                     return;
@@ -135,6 +148,9 @@ public class AdminMenu {
                     break;
                 case 5:
                     deleteLopHocPhan();
+                    break;
+                case 6:
+                    findStudentsOfClass();
                     break;
             }
         }
@@ -258,7 +274,6 @@ public class AdminMenu {
             lopHocPhanDTO.setSemesterName(InputHelper.readRequired("Nhập tên học kì: "));
             //
             findLecturerByName();
-
             lopHocPhanDTO.setLecturerID(InputHelper.readRequired("Nhập ID giảng viên: "));
             lopHocPhanDTO.setSoSiToiDa(InputHelper.readInt("Nhập sĩ số tối đa: ", 0, 150));
 
@@ -280,6 +295,8 @@ public class AdminMenu {
 
         List<String[]> rows = new ArrayList<>();
         for (LecturerDTO lecturerDTO : lecturerDTOS) {
+            //Giảng viên đã xóa mềm không hiện trong danh sách chọn
+            if (PersonStatus.DA_XOA.equals(lecturerDTO.getStatus())) continue;
             rows.add(new String[]{lecturerDTO.getId(), lecturerDTO.getFullName(), lecturerDTO.getDOB().format(Validate.DATE_FORMAT),
                     lecturerDTO.getGender().toString(), lecturerDTO.getEmail(), lecturerDTO.getPhoneNumber(),
                     lecturerDTO.getFacultyName(), lecturerDTO.getStatus().toString()});
@@ -397,7 +414,7 @@ public class AdminMenu {
     private void createSemester() {
         while(true){
             Semester semester = new Semester();
-            semester.setId(InputHelper.readRequired("Nhập ID học kì: "));
+            semester.setId(InputHelper.readRequired("Nhập ID học kì (dạng năm-kì, ví dụ 2026-1): "));
             semester.setName(InputHelper.readRequired("Nhập tên học kì: "));
             semester.setDateStart(InputHelper.readDate("Nhập ngày bắt đầu: "));
             semester.setDateFinish( InputHelper.readDate("Nhập ngày kết thúc: "));
@@ -453,7 +470,11 @@ public class AdminMenu {
             String subjectID = InputHelper.readRequired("Nhập ID môn học: ");
             if (InputHelper.confirm("Bạn muốn xóa môn học có ID: " + subjectID)){
                 int status = subjectController.deleteSubject(subjectID, currentUser.getRole());
-                PrintStatus.printStatusDelete(status, "môn học");
+                if (status == 2){
+                    System.out.println("Môn học còn lớp học phần, không xóa được");
+                }else{
+                    PrintStatus.printStatusDelete(status, "môn học");
+                }
             }else{
                 System.out.println("Đã hủy xóa");
             }
@@ -546,7 +567,11 @@ public class AdminMenu {
             String lecturerID = InputHelper.readRequired("Nhập ID giảng viên: ");
             if (InputHelper.confirm("Bạn muốn xóa giảng viên có ID: " + lecturerID)){
                 int status = lecturerController.deleteLecturer(lecturerID, currentUser.getRole());
-                PrintStatus.printStatusDelete(status, "giảng viên");
+                if (status == 2){
+                    System.out.println("Giảng viên còn dạy lớp học phần chưa kết thúc, hãy gán giảng viên khác trước");
+                }else{
+                    PrintStatus.printStatusDelete(status, "giảng viên");
+                }
             }else{
                 System.out.println("Đã hủy xóa");
             }
@@ -881,6 +906,7 @@ public class AdminMenu {
             Faculty faculty = new Faculty();
             faculty.setId(InputHelper.readRequired("Nhập ID của khoa: "));
             faculty.setName(InputHelper.readRequired("Nhập tên khoa: "));
+
             if (facultyController.createFaculty(faculty, currentUser.getRole())){
                 System.out.println("Tạo khoa thành công");
             }else{
@@ -957,6 +983,7 @@ public class AdminMenu {
         System.out.println("3. Gán giảng viên");
         System.out.println("4. Đặt sĩ số tối đa");
         System.out.println("5. Xóa lớp");
+        System.out.println("6. Xem danh sách sinh viên của lớp");
         System.out.println("0. Quay lại");
     }
 
@@ -982,6 +1009,18 @@ public class AdminMenu {
         System.out.println("2. Mở khóa tài khoản");
         System.out.println("3. Đặt lại mật khẩu");
         System.out.println("0. Quay lại");
+    }
+
+    //Admin xem danh sách sinh viên của mọi lớp, ở mọi trạng thái học kỳ
+    private void findStudentsOfClass() {
+        String lopHocPhanID = InputHelper.readRequired("Nhập ID lớp học phần: ");
+        List<RegisterCourseDTO> registerCourseDTOS = registerCourseController.findByLopHocPhanID(lopHocPhanID,
+                currentUser);
+        if (Objects.isNull(registerCourseDTOS)){
+            System.out.println("Không tìm thấy lớp học phần");
+            return;
+        }
+        printClassScoreTable(registerCourseDTOS);
     }
 
     //Nhập, sửa 3 cột điểm cho sinh viên trong một lớp học phần
@@ -1142,7 +1181,7 @@ public class AdminMenu {
         printStudentTable(studentDTOS);
     }
 
-    // ================= F. Admin 12: quản lý tài khoản =================
+
     private void manageAccount() {
         while(true){
             printManageAccountMenu();

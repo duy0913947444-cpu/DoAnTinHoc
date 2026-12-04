@@ -2,8 +2,10 @@ package Service.Impl;
 
 import DTO.SubjectDTO;
 import Entity.Faculty;
+import Entity.LopHocPhan;
 import Entity.Subject;
 import Repository.IFacultyRepository;
+import Repository.ILopHocPhanRepository;
 import Repository.ISubjectRepository;
 import Service.ISubjectService;
 import Utils.Validate;
@@ -15,10 +17,13 @@ import java.util.Objects;
 public class SubjectServiceImpl implements ISubjectService {
     private final ISubjectRepository subjectRepository;
     private final IFacultyRepository facultyRepository;
+    private final ILopHocPhanRepository lopHocPhanRepository;
 
-    public SubjectServiceImpl(ISubjectRepository subjectRepository, IFacultyRepository facultyRepository) {
+    public SubjectServiceImpl(ISubjectRepository subjectRepository, IFacultyRepository facultyRepository,
+                              ILopHocPhanRepository lopHocPhanRepository) {
         this.subjectRepository = subjectRepository;
         this.facultyRepository = facultyRepository;
+        this.lopHocPhanRepository = lopHocPhanRepository;
     }
 
     @Override
@@ -137,6 +142,11 @@ public class SubjectServiceImpl implements ISubjectService {
     public int deleteSubject(String subjectID) {
         Subject subject = subjectRepository.findByID(subjectID);
         if (Objects.isNull(subject)) return 1;
+
+        //Chặn xóa nếu môn còn lớp học phần (giữ lịch sử điểm)
+        for (LopHocPhan lopHocPhan: lopHocPhanRepository.findAll()){
+            if (subjectID.equals(lopHocPhan.getSubjectID())) return 2;
+        }
 
         if(subjectRepository.deleteSubject(subjectID))
             return 3;

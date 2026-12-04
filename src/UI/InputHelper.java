@@ -46,7 +46,7 @@ public class InputHelper {
                 if (number >= min && number <= max)
                     return number;
             }catch (NumberFormatException e){
-                System.out.println(e.getMessage());
+                //Không phải số, báo lỗi bằng câu bên dưới
             }
 
             System.out.println("Vui lòng nhập số từ " + min + " đến " + max + ".");
