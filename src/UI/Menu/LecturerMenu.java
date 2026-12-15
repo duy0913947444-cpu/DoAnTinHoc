@@ -3,14 +3,12 @@ package UI.Menu;
 import Controller.AccountController;
 import Controller.LopHocPhanController;
 import Controller.RegisterCourseController;
-import DTO.ClassStatisticDTO;
-import DTO.CurrentUser;
-import DTO.LopHocPhanDTO;
-import DTO.RegisterCourseDTO;
+import DTO.*;
 import UI.InputHelper;
 import UI.PrintStatus;
 import UI.TablePrinter;
 import Utils.CsvWriteException;
+import Utils.ScoreUtil;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -36,7 +34,8 @@ public class LecturerMenu {
         System.out.println("2. Xem danh sách sinh viên của lớp");
         System.out.println("3. Nhập, sửa điểm");
         System.out.println("4. Thống kê điểm lớp");
-        System.out.println("5. Đổi mật khẩu");
+        System.out.println("5. Xem bảng điểm sinh viên");
+        System.out.println("6. Đổi mật khẩu");
         System.out.println("0. Đăng xuất");
     }
 
@@ -55,7 +54,7 @@ public class LecturerMenu {
     private void runMenu() {
         while (true) {
             printMenu();
-            int choice = InputHelper.readMenuChoice(0, 5);
+            int choice = InputHelper.readMenuChoice(0, 6);
             switch (choice) {
                 case 0:
                     return;
@@ -72,13 +71,50 @@ public class LecturerMenu {
                     findStatistic();
                     break;
                 case 5:
+                    findTranscript();
+                    break;
+                case 6:
                     printChangePassword();
                     changePassword();
-                    // đổi mật khẩu
                     break;
             }
         }
     }
+    private void findTranscript() {
+        String studentID = InputHelper.readRequired("Nhập ID sinh viên: ");
+        String semesterName = InputHelper.readRequired("Nhập tên học kì: ");
+        TranscriptDTO transcriptDTO = registerCourseController.findTranscript(studentID, semesterName, currentUser);
+        if (Objects.isNull(transcriptDTO)){
+            System.out.println("Không tìm thấy sinh viên hoặc học kì");
+            return;
+        }
+        printTranscript(transcriptDTO);
+    }
+
+    //Bảng điểm theo học kỳ, cuối bảng là tín chỉ, GPA và xếp loại
+    private void printTranscript(TranscriptDTO transcriptDTO) {
+        System.out.println("Bảng điểm của " + transcriptDTO.getStudentID() + " - " + transcriptDTO.getStudentName()
+                + " - Học kì " + transcriptDTO.getSemesterName());
+        List<String[]> rows = new ArrayList<>();
+        for (RegisterCourseDTO registerCourseDTO : transcriptDTO.getRows()) {
+            rows.add(new String[]{registerCourseDTO.getSubjectID(), registerCourseDTO.getSubjectName(),
+                    String.valueOf(registerCourseDTO.getSoTinChi()), registerCourseDTO.getLopHocPhanID(),
+                    scoreToText(registerCourseDTO.getDiemChuyenCan()), scoreToText(registerCourseDTO.getDiemGiuaKy()),
+                    scoreToText(registerCourseDTO.getDiemCuoiKy()), scoreToText(registerCourseDTO.getTongKet()),
+                    scoreToText(registerCourseDTO.getThang4()), registerCourseDTO.getKetQua()});
+        }
+        TablePrinter.print(new String[]{"Mã môn", "Tên môn", "Số tín chỉ", "Mã lớp học phần", "Chuyên cần",
+                "Giữa kỳ", "Cuối kỳ", "Tổng kết (10)", "Thang 4", "Kết quả"}, rows);
+
+        System.out.println("Tổng tín chỉ đăng ký trong kì: " + transcriptDTO.getTongTinChiDangKy());
+        System.out.println("GPA học kì: " + ScoreUtil.gpaToText(transcriptDTO.getGpaHocKy())
+                + " - Xếp loại: " + ScoreUtil.xepLoai(transcriptDTO.getGpaHocKy()));
+        System.out.println("GPA tích lũy: " + ScoreUtil.gpaToText(transcriptDTO.getGpaTichLuy())
+                + " - Xếp loại: " + ScoreUtil.xepLoai(transcriptDTO.getGpaTichLuy()));
+        System.out.println("Tổng tín chỉ tích lũy: " + transcriptDTO.getTinChiTichLuy());
+    }
+
+
 
     private void changePassword() {
         String oldPass = InputHelper.readRequired("Nhập password cũ: ");

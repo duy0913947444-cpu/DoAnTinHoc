@@ -9,7 +9,9 @@ import Utils.Path;
 import Utils.Validate;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.Objects;
 
 public class SemesterRepositoryImpl extends CsvTemplate<Semester> implements ISemesterRepository {
 
@@ -75,5 +77,17 @@ public class SemesterRepositoryImpl extends CsvTemplate<Semester> implements ISe
             if (semester.getName().equalsIgnoreCase(name)) return semester;
         }
         return null;
+    }
+
+    @Override
+    public ArrayList<Semester> findByStatus(Semester semester) {
+        ArrayList<Semester> result = new ArrayList<>();
+        for (Semester se : semesters.values()){
+            if (semester.getStatus().equals(se.getStatus()) &&
+                    !se.getId().equals(semester.getId())){
+                result.add(semester);
+            }
+        }
+        return result;
     }
 }

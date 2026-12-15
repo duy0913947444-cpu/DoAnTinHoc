@@ -11,6 +11,7 @@ import Repository.ILopHocPhanRepository;
 import Repository.IRegisterCourseRepository;
 import Repository.ISemesterRepository;
 import Repository.IStudentRepository;
+import Repository.Impl.SemesterRepositoryImpl;
 import Service.ISemsterService;
 import Utils.Validate;
 
@@ -117,6 +118,9 @@ public class SemesterServiceImpl implements ISemsterService {
         Semester semester = semesterRepository.findByID(semesterID);
         if (Objects.isNull(semester)) return 1;
 
+        if(semesterRepository.findByStatus(semester).isEmpty()){
+            return 5;
+        }
         SemesterStatus next = nextStatus(semester.getStatus());
         if (Objects.isNull(next)) return 2;
 

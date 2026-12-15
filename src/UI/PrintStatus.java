@@ -35,6 +35,9 @@ public class PrintStatus {
             case 4:
                 System.out.println("Chuyển trạng thái thành công");
                 break;
+            case 5:
+                System.out.println("Không có 2 học kì trùng trạng thái");
+                break;
             default:
                 System.out.println("Không tìm thấy học kì");
         }

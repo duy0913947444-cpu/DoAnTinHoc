@@ -29,6 +29,10 @@ public class ScoreUtil {
     public static boolean isDat(BigDecimal tongKet) {
         return Objects.nonNull(tongKet) && tongKet.compareTo(DIEM_DAT) >= 0;
     }
+    public static String gpaToText(BigDecimal gpa) {
+        if (Objects.isNull(gpa)) return "Chưa có";
+        return gpa.toPlainString();
+    }
 
     public static String ketQua(BigDecimal tongKet) {
         if (Objects.isNull(tongKet)) return "Chưa có điểm";

@@ -1108,9 +1108,9 @@ public class AdminMenu {
                 "Giữa kỳ", "Cuối kỳ", "Tổng kết (10)", "Thang 4", "Kết quả"}, rows);
 
         System.out.println("Tổng tín chỉ đăng ký trong kì: " + transcriptDTO.getTongTinChiDangKy());
-        System.out.println("GPA học kì: " + gpaToText(transcriptDTO.getGpaHocKy())
+        System.out.println("GPA học kì: " + ScoreUtil.gpaToText(transcriptDTO.getGpaHocKy())
                 + " - Xếp loại: " + ScoreUtil.xepLoai(transcriptDTO.getGpaHocKy()));
-        System.out.println("GPA tích lũy: " + gpaToText(transcriptDTO.getGpaTichLuy())
+        System.out.println("GPA tích lũy: " + ScoreUtil.gpaToText(transcriptDTO.getGpaTichLuy())
                 + " - Xếp loại: " + ScoreUtil.xepLoai(transcriptDTO.getGpaTichLuy()));
         System.out.println("Tổng tín chỉ tích lũy: " + transcriptDTO.getTinChiTichLuy());
     }

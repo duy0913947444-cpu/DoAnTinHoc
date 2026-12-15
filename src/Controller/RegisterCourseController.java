@@ -53,7 +53,8 @@ public class RegisterCourseController {
     }
 
     public TranscriptDTO findTranscript(String studentID, String semesterName, CurrentUser currentUser) {
-        if (!canAccess(studentID, currentUser)) return null;
+        if (!canAccess(studentID, currentUser) &&
+            !Role.GIANG_VIEN.equals(currentUser.getRole())) return null;
         return registerCourseService.findTranscript(studentID, semesterName);
     }
 

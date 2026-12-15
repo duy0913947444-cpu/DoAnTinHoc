@@ -287,7 +287,6 @@ public class RegisterCourseServiceImpl implements IRegisterCourseService {
         return classStatisticDTO;
     }
 
-    //Trả 2 nếu giảng viên không dạy lớp, 3 nếu học kỳ không cho nhập điểm, 6 nếu được nhập
     private int checkScorePermission(LopHocPhan lopHocPhan, Semester semester, CurrentUser currentUser) {
         if (Role.GIANG_VIEN.equals(currentUser.getRole())){
             //Giảng viên chỉ nhập điểm lớp mình dạy, khi học kỳ DANG_HOC
