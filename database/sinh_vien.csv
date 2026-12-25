@@ -1,3 +1,4 @@
 ma_sv,ho_ten,ngay_sinh,gioi_tinh,email,so_dien_thoai,ma_lop,trang_thai
-1,nguyen van a,01/01/1999,NAM,vana@gmail.com,0909090909,1,DANG_HOAT_DONG
+1,nguyen van a,01/01/1999,NAM,vana@gmail.com,0909090909,1,DA_XOA
 2,tran thi b,01/01/1999,NU,thib@gmail.com,0909090909,2,DANG_HOAT_DONG
+4,nguyen van tu,12/12/2003,NU,nguyentu@stu.edu.vn,0909090909,3,DANG_HOAT_DONG

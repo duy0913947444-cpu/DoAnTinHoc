@@ -69,7 +69,7 @@ public abstract class CsvTemplate<T> {
             tmp.delete();
             restoreSaved(entities);
             throw new CsvWriteException("Không ghi được file " + this.path
-                    + ". Hãy đóng file nếu đang mở (ví dụ bằng Excel) rồi thử lại. Thao tác vừa rồi chưa được lưu.");
+                    + " Thao tác vừa rồi chưa được lưu.");
         }
         rememberSaved(entities);
     }

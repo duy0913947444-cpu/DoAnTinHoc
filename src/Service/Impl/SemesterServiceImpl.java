@@ -118,9 +118,6 @@ public class SemesterServiceImpl implements ISemsterService {
         Semester semester = semesterRepository.findByID(semesterID);
         if (Objects.isNull(semester)) return 1;
 
-        if(semesterRepository.findByStatus(semester).isEmpty()){
-            return 5;
-        }
         SemesterStatus next = nextStatus(semester.getStatus());
         if (Objects.isNull(next)) return 2;
 

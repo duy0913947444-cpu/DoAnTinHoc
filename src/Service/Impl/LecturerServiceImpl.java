@@ -184,7 +184,8 @@ public class LecturerServiceImpl implements ILecturerService {
         LinkedHashMap<String, Lecturer> lecturers = lecturerRepository.findAll();
         ArrayList<LecturerDTO> result = new ArrayList<>();
         for (Lecturer lecturer: lecturers.values()){
-            if (lecturer.getFullName().equalsIgnoreCase(lecturerName)){
+            if (lecturer.getFullName().toLowerCase().contains(
+                    lecturerName.trim().toLowerCase())){
                 Faculty faculty = facultyRepository.findByID(lecturer.getFacultyID());
                 if (Objects.isNull(faculty)) continue;
                 LecturerDTO lecturerDTO = new LecturerDTO();
